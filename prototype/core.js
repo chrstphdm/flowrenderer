@@ -67,5 +67,5 @@ function positions(plan,frame,mode="detail"){
   if(ts.length>max){const [x,y]=max===0&&t.place==='edge'?point(edges.get(t.edge),.5):pos(Math.min(max,2));result.push({key:'group:'+k,group:ts.slice(max),count:ts.length-max,x,y,place:t.place,edge:t.edge,node:t.node,port:t.port});}
  }return result;
 }
-root.FlowCore={versionOf,validate,layout,point,project,positions};if(typeof module!=='undefined')module.exports=root.FlowCore;
+const api={versionOf,validate,layout,point,project,positions};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.FlowCore=api;
 })(globalThis);

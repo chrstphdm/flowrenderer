@@ -1,10 +1,34 @@
 {
   "name": "flowrenderer",
-  "version": "0.5.2",
+  "version": "0.5.3-alpha.0",
   "private": true,
   "type": "commonjs",
   "scripts": {
-    "test": "node prototype/test.cjs && node prototype/semantic-test.cjs && node --test prototype/trace-v2.test.cjs",
-    "demo:build": "node prototype/build-demo.cjs site/index.html"
+    "test": "npm run test:prototype && npm run test:api",
+    "demo:build": "node prototype/build-demo.cjs site/index.html",
+    "test:prototype": "node prototype/test.cjs && node prototype/semantic-test.cjs && node --test prototype/trace-v2.test.cjs",
+    "build": "node scripts/build.cjs",
+    "test:api": "npm run build && node --test tests/replay.test.cjs",
+    "prepack": "npm run build",
+    "test:consumer": "npm run build && node scripts/test-consumer.cjs"
+  },
+  "license": "Apache-2.0",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "devDependencies": {
+    "typescript": "6.0.3"
   }
 }
