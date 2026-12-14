@@ -1,10 +1,10 @@
 # FlowRenderer
 
-Version de référence expérimentale : **0.5.1**. Les sources historiques intactes sont dans [`prototype/`](prototype/README.md).
+Version expérimentale : **0.5.2** (contrats de trace v1/v2). Les sources historiques intactes sont dans [`prototype/`](prototype/README.md).
 
 Visualisation de workflows **Nextflow** : opérateurs, channels, filiation, rejets et rejeu. Aucun moteur d’exécution, aucune règle de jeu.
 
-La première priorité est la validation sur les traces authentiques de Zero Emit, pas la migration graphique. Le contrat de trace v2 proposé dans Zero Emit #56 devra faire l’objet d’un adaptateur et de tests avant intégration.
+La première priorité est la validation sur les traces authentiques de Zero Emit, pas la migration graphique. Voir [contrats v1/v2](docs/trace-contract.md). Les validations sur les traces authentiques et le navigateur restent distinctes.
 
 ## Commandes
 
