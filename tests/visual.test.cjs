@@ -34,3 +34,24 @@ test("presentation matches every recorded prefix, with a stable layout and zero-
   if(i===2){A.equal(p.nodes.get(0).active,true);A.equal(p.edges.get(0).pending,1);}
  }
 });
+
+const {describeValue,tokenLabel,PREVIEW_LIMIT}=require("../.visual-test/values.js");
+test("data descriptors preserve observed types, no tuple inference",()=>{
+ for(const [data,kind] of [[{path:"/tmp/x.fastq"},"file"],[{map:[["a",1]]},"map"],[[1,2],"array"],["<img>","string"],[0,"number"],[false,"boolean"],[null,"null"]]){
+  A.equal(describeValue(data).kind,kind);
+ }
+ A.equal(describeValue({path:"/tmp/x.fastq"}).text,"x.fastq");A.equal(describeValue([1,2]).text,"2 items");
+ A.match(describeValue("x".repeat(80)).text,/…$/);
+});
+test("fork occurrences remain distinct, previews bounded and rewind exact",async()=>{
+ const graph={nodes:[n(0),n(1),n(2)],edges:[e(0,0,1,0,0),e(1,0,2,0,0)]};
+ const events=Array.from({length:6},(_,item)=>({step:item,type:"emit",node:0,output:0,item,parents:[],value:{text:String(item),data:item}}));
+ events.push({step:6,type:"deliver",edge:0,item:0});
+ const replay=createReplay({trace:{schemaVersion:2,graph,events,truncated:false},stdout:[],viewLines:[]});
+ const placement=await layoutGraph(graph);
+ const p=presentGraph(graph,placement.nodes,replay.seek(6).frame);
+ for(const id of [0,1]){const edge=p.edges.get(id);A.equal(edge.pending,6);A.equal(edge.preview.length,PREVIEW_LIMIT);A.deepEqual(edge.preview.map(t=>t.key),[0,1,2].map(i=>i+":"+id));}
+ const after=presentGraph(graph,placement.nodes,replay.seek(7).frame);A.equal(after.edges.get(0).pending,5);A.equal(after.edges.get(1).pending,6);
+ const waiting=after.nodes.get(1).preview[0];A.equal(waiting.key,"0:0");A.match(tokenLabel(waiting),/input 0/);
+ A.equal(presentGraph(graph,placement.nodes,replay.seek(0).frame).edges.get(0).preview.length,0);
+});

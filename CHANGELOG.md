@@ -1,3 +1,7 @@
+## 0.6.1-alpha.0 — occurrences visibles
+
+Jetons typés dans les channels et files d'attente, aperçu borné à trois, surplus exact, sélection d'occurrence, aucun changement de projection. Pas encore d'animation.
+
 ## 0.6.0-alpha.0 — vue Svelte Flow
 
 Vue contrôlée par snapshot, placement ELK, pictogrammes et compteurs de rejeu, navigation textuelle, consommateur Vite. Pas encore d'animation de jetons ni de parité SVG.
