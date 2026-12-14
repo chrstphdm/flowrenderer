@@ -1,0 +1,13 @@
+/* Independent edge ledger: compare actual exported traces against the renderer.
+ * Does not establish native Nextflow scheduling equivalence or pedagogical validity. */
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');const C=require('./core'),M=require('./semantics');
+const dir=process.argv[2];if(!dir)throw Error('Usage: node test-imported.cjs <flow-traces>');let passed=0,failed=0;
+for(const file of fs.readdirSync(dir).filter(n=>n.endsWith('.json')&&!n.startsWith('_'))){try{
+ const bundle=JSON.parse(fs.readFileSync(path.join(dir,file),'utf8')),tr=bundle.trace;C.validate(tr);assert(!tr.truncated,'Trace truncated: not a full validation');assert.notEqual(bundle.reference?.conforms,false,'Simulator output differs from reference');const plan=C.layout(tr.graph),ledger=new Map(tr.graph.edges.map(e=>[e.id,[]])),closed=new Set(),items=new Set(),viewEvents=[];
+ const compare=i=>{const frame=C.project(tr,i);for(const [id,pending]of ledger)assert.deepEqual(frame.tokens.filter(t=>t.place==='edge'&&t.edge===id).map(t=>t.item),pending,`edge ${id}, prefix ${i}`);assert.deepEqual([...frame.closed].sort(),[...closed].sort());assert.equal(frame.items.size,items.size);assert.deepEqual(frame.views,viewEvents);for(const lod of ['detail','compact','overview'])assert.deepEqual(C.positions(plan,frame,lod).flatMap(t=>t.group?t.group.map(z=>z.key):[t.key]).sort(),frame.tokens.map(t=>t.key).sort());};
+ compare(0);for(const [i,e]of tr.events.entries()){if(e.type==='emit'){assert(!items.has(e.item));assert(e.parents.every(p=>items.has(p)));items.add(e.item);for(const edge of tr.graph.edges.filter(l=>l.from===e.node&&l.output===e.output)){assert(!closed.has(edge.id));ledger.get(edge.id).push(e.item);}}else if(e.type==='deliver'){assert.equal(ledger.get(e.edge).shift(),e.item,'FIFO edge mismatch');}else if(e.type==='close'){assert.equal(ledger.get(e.edge).length,0);assert(!closed.has(e.edge));closed.add(e.edge);}else if(e.type==='discard'||e.type==='view'){assert(items.has(e.item));if(e.type==='view')viewEvents.push(e);}
+ if(tr.events.length<=2000||i%100===0||i===tr.events.length-1)compare(i+1);}
+ const last=C.project(tr,tr.events.length);if(bundle.status==='success')assert(last.complete);if(bundle.viewLines)assert.deepEqual(M.consoleRows(last,bundle).map(r=>r.text),bundle.viewLines.slice(0,viewEvents.length));if(bundle.reference?.stdout&&bundle.stdout){const a=bundle.stdout.slice(),b=bundle.reference.stdout.slice();if(bundle.reference.unordered){a.sort();b.sort()}assert.deepEqual(a,b);}
+ passed++;
+ }catch(e){failed++;console.error('FAIL',file,e.message);}}
+console.log({passed,failed});if(!passed||failed)process.exitCode=1;

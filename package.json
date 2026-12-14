@@ -1,0 +1,10 @@
+{
+  "name": "flowrenderer",
+  "version": "0.5.1",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {
+    "test": "node prototype/test.cjs && node prototype/semantic-test.cjs",
+    "demo:build": "node prototype/build-demo.cjs site/index.html"
+  }
+}
