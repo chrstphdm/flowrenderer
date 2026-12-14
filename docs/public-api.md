@@ -28,3 +28,7 @@ function onHostPosition(index: number) {
 ## Suite
 
 Valider en Chrome le démonstrateur et l'import v2 ; mesurer les grandes traces avant de changer l'algorithme. Ensuite introduire un composant visuel contrôlé par le snapshot (Svelte Flow/ELK à évaluer), puis adapter Zero Emit. Le contrôleur de rejeu reste dans l'application. Pas de fusion ni publication sans accord.
+
+## Inspection V0.6.4
+
+`replay.inspect({kind:"channel",id:0}, 0, 20)` retourne un objet détaché avec cursor, query, total, offset, limit, item (null sauf history/ancestors si l'item est observé) et rows. `channel` : occurrences en attente ; `operator` : entrées en attente et sorties sans abonné ; `rejections` : événements discard observés ; `history` : événements portant l'identifiant d'item ; `ancestors` : ancêtres uniques en largeur. Offset entier positif ou nul, limite 1–100. Les identifiants de nœuds/liens inconnus sont refusés ; item non encore observé : page vide, sans révéler son existence future. Aucun seek implicite. La lecture parcourt les données du préfixe et ne clone que la page et l'item sélectionné ; pas de garantie de temps constant. `history` n'invente pas de trajet individuel lorsque plusieurs occurrences partagent le même item.

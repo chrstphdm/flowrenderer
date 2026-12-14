@@ -1,6 +1,7 @@
 <script lang="ts">
- import {createReplay,type TraceBundle} from "flowrenderer";
+ import {createReplay,type TraceBundle,type InspectionQuery} from "flowrenderer";
  import FlowGraph from "flowrenderer/svelte";
+ import FlowInspector from "flowrenderer/inspector";
  import fixture from "./fixture.json";
  const bundle=fixture as TraceBundle;
  let input=$state.raw(bundle);
@@ -8,6 +9,7 @@
  let replay=$state.raw(initialReplay);
  let snapshot=$state.raw(initialReplay.getSnapshot());
  let selected=$state("");
+ let inspection=$state.raw<InspectionQuery|null>(null);
  let error=$state("");
  let animateStep=$state(false);
  let motionDurationMs=$state(320);
@@ -15,7 +17,7 @@
  function seek(cursor:number,animate=false){animateStep=animate;snapshot=replay.seek(cursor);}
  async function load(event:Event){
    const file=(event.currentTarget as HTMLInputElement).files?.[0];if(!file)return;
-   try{const b=JSON.parse(await file.text());const r=createReplay(b);animateStep=false;input=b;replay=r;snapshot=r.getSnapshot();selected="";error="";}catch(e){error=String(e);}
+   try{const b=JSON.parse(await file.text());const r=createReplay(b);animateStep=false;input=b;replay=r;snapshot=r.getSnapshot();selected="";inspection=null;error="";}catch(e){error=String(e);}
  }
 </script>
 <main>
@@ -31,8 +33,9 @@
   <label>Import <input type="file" accept=".json,application/json" onchange={load}/></label>
  </div>
  {#if error}<p role="alert">{error}</p>{/if}
- <div class="graph"><FlowGraph graph={input.trace.graph} {snapshot} {animateStep} {motionDurationMs} {detailMode} onNodeSelect={id=>selected="Operator "+id} onEdgeSelect={id=>selected="Channel "+id} onTokenSelect={token=>selected="Item "+token.item+" · "+token.key+" · "+token.data.value.text}/></div>
+ <div class="graph"><FlowGraph graph={input.trace.graph} {snapshot} {animateStep} {motionDurationMs} {detailMode} onNodeSelect={id=>{selected="Operator "+id;inspection={kind:"operator",id};}} onEdgeSelect={id=>{selected="Channel "+id;inspection={kind:"channel",id};}} onTokenSelect={token=>{selected="Item "+token.item+" · "+token.key+" · "+token.data.value.text;inspection={kind:"history",id:token.item};}}/></div>
  <p data-testid="selection">{selected||"Select an operator or channel."}</p>
+ <FlowInspector session={replay} cursor={snapshot.frame.cursor} query={inspection} onSelect={q=>inspection=q}/>
  <section><h2>Recorded console</h2><p>{snapshot.console.partial?"Partial chronology":"Trace v2 · observed prefix"}</p><pre data-testid="console">{snapshot.console.rows.map(r=>r.text??"[Output unavailable]").join("\n")}</pre></section>
 </main>
 <style>

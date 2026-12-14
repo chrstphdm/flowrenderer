@@ -1,6 +1,6 @@
 # FlowRenderer
 
-Version expérimentale : **0.6.3-alpha.0** (API headless et contrats v1/v2). Les sources historiques intactes sont dans [`prototype/`](prototype/README.md).
+Version expérimentale : **0.6.4-alpha.0** (API headless et contrats v1/v2). Les sources historiques intactes sont dans [`prototype/`](prototype/README.md).
 
 Visualisation de workflows **Nextflow** : opérateurs, channels, filiation, rejets et rejeu. Aucun moteur d’exécution, aucune règle de jeu.
 
@@ -25,3 +25,5 @@ La CI Trace contract vérifie les deux versions sur des traces du simulateur Zer
 Voir [API publique headless](docs/public-api.md). Le démonstrateur pilote la session par son curseur ; le sous-chemin Svelte fournit une vue expérimentale.
 
 Vue Svelte 5 expérimentale avec placement ELK : [documentation](docs/svelte-view.md). Le prototype SVG reste disponible ; la parité visuelle n'est pas encore complète.
+
+Inspecteur Svelte indépendant : `flowrenderer/inspector`, détails paginés et filiation observée.
