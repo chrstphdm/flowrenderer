@@ -12,11 +12,13 @@ La projection publique V0.5.3 reste inchangée. Le sous-chemin expérimental `fl
  let snapshot=$state.raw(replay.getSnapshot());
  function seek(cursor:number){snapshot=replay.seek(cursor);}
 </script>
-<div style="height:440px">
+<div style="display:grid;grid-template-rows:440px auto">
  <FlowGraph graph={bundle.trace.graph} {snapshot} onNodeSelect={id=>console.log(id)}/>
 </div>
 <button onclick={()=>seek(0)}>Reset</button>
 ```
+
+Le conteneur de l’exemple réserve une hauteur au graphe et une seconde ligne automatique à l’alternative HTML. Ne pas contraindre l’ensemble à une hauteur fixe : en dépliant les détails, ceux-ci doivent repousser les contrôles et l’inspecteur suivants, pas les recouvrir.
 
 Le composant expose des compteurs de réception, émission, rejet, attente, sorties sans abonné et fermeture de channel ; les nombres sont des occurrences observées dans la projection, pas des tâches ni des temps. Les pictogrammes proviennent du catalogue original (HTML SVG généré à partir de constantes fiables). Les données de trace sont du texte échappé par Svelte. La vue détaillée HTML permet d'inspecter et sélectionner des opérateurs et channels sans canvas. Le composant reste en lecture seule. La console appartient à l'hôte et utilise exactement le même snapshot.
 
