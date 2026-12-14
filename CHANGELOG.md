@@ -1,3 +1,7 @@
+## Stabilisation RC (0.6.4-alpha.0)
+
+Noms de canaux enregistrés, aperçu explicite du premier élément scalaire des tableaux, historique des rejets et valeur du rejet courant, réduction des compteurs en vue d'ensemble. Verrouillage du consommateur par #23 ; version de paquet inchangée avant consolidation.
+
 ## 0.6.4-alpha.0 — inspecteur
 
 Inspection paginée du préfixe, valeurs imbriquées, filiation, rejets et historique observé. Composant Svelte indépendant et sélection hôte. Correction du conteneur de détails HTML du consommateur ; validation Chromium synthétique 5/5 sur b74a6d9. Ajout d'une CI indépendante sur les traces réelles du simulateur Zero Emit (voir docs/real-trace-browser.md).
