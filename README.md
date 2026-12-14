@@ -1,6 +1,6 @@
 # FlowRenderer
 
-Version expérimentale : **0.5.2** (contrats de trace v1/v2). Les sources historiques intactes sont dans [`prototype/`](prototype/README.md).
+Version expérimentale : **0.5.3-alpha.0** (API headless et contrats v1/v2). Les sources historiques intactes sont dans [`prototype/`](prototype/README.md).
 
 Visualisation de workflows **Nextflow** : opérateurs, channels, filiation, rejets et rejeu. Aucun moteur d’exécution, aucune règle de jeu.
 
@@ -9,7 +9,9 @@ La première priorité est la validation sur les traces authentiques de Zero Emi
 ## Commandes
 
 ```bash
+npm install
 npm test
+npm run test:consumer
 mkdir -p site
 npm run demo:build
 ```
@@ -19,3 +21,5 @@ Ouvrir `site/index.html` sur ordinateur. CI de tests Node ajoutée ; le workflow
 Lire [AGENTS.md](AGENTS.md) et [LICENSE_REVIEW.md](LICENSE_REVIEW.md). Le package reste privé et non publié sur npm.
 
 La CI Trace contract vérifie les deux versions sur des traces du simulateur Zero Emit épinglé (660 par contrat), sans exécuter Nextflow natif. Le site de démonstration conserve les exemples environnementaux, mais leur mise en forme est une politique d'exemple distincte du rendu.
+
+Voir [API publique headless](docs/public-api.md). Le démonstrateur pilote la session par son curseur ; le package ne fournit pas encore de composant visuel montable.
