@@ -7,12 +7,13 @@ export interface NodePresentation {
   readonly kind:string; readonly line:number; readonly active:boolean;
   readonly received:number;readonly emitted:number;readonly discarded:number;readonly views:number;
   readonly waiting:number;readonly terminal:number;readonly preview:readonly Token[];readonly groups:readonly ValueGroup[];
+  readonly currentRejection: {readonly item:number;readonly text:string;readonly reason:string}|null;
 }
-export interface EdgePresentation {readonly id:number;readonly pending:number;readonly closed:boolean;readonly preview:readonly Token[];readonly groups:readonly ValueGroup[]}
+export interface EdgePresentation {readonly id:number;readonly name:string|null;readonly pending:number;readonly closed:boolean;readonly preview:readonly Token[];readonly groups:readonly ValueGroup[]}
 export interface GraphPresentation {readonly nodes:ReadonlyMap<number,NodePresentation>;readonly edges:ReadonlyMap<number,EdgePresentation>}
 /** Presentation only: counts are token occurrences, not unique values or tasks. */
 export function presentGraph(graph:TraceGraph,placements:readonly Placement[],frame:Frame):GraphPresentation {
-  const edges=new Map(graph.edges.map(e=>[e.id,{id:e.id,pending:0,closed:frame.closed.has(e.id),preview:[] as Token[],kinds:new Map() as KindCounts}]));
+  const edges=new Map(graph.edges.map(e=>[e.id,{id:e.id,name:e.name??null,pending:0,closed:frame.closed.has(e.id),preview:[] as Token[],kinds:new Map() as KindCounts}]));
   const queues=new Map(graph.nodes.map(n=>[n.id,{waiting:0,terminal:0,preview:[] as Token[],kinds:new Map() as KindCounts}]));
   for(const t of frame.tokens){
     if(!frame.items.has(t.item))throw Error("Frame contains unknown item");
@@ -31,7 +32,8 @@ export function presentGraph(graph:TraceGraph,placements:readonly Placement[],fr
     const n=graph.nodes.find(n=>n.id===p.id);if(!n)throw Error("Unknown placement");
     const counts=frame.counts[n.id]??{received:0,emitted:0,discarded:0,views:0};
     const {kinds,...q}=queues.get(n.id)!;
-    return [n.id,{placement:p,kind:n.kind,line:n.line,active:active===n.id,...counts,...q,groups:valueGroups(kinds)}];
+    const currentRejection=ev?.type==="discard"&&ev.node===n.id?{item:ev.item,text:frame.items.get(ev.item)?.value.text??"Unknown value",reason:ev.reason}:null;
+    return [n.id,{placement:p,kind:n.kind,line:n.line,active:active===n.id,...counts,...q,groups:valueGroups(kinds),currentRejection}];
   }));
   return {nodes,edges:new Map([...edges].map(([id,{kinds,...state}])=>[id,{...state,groups:valueGroups(kinds)}]))};
 }
