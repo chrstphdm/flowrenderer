@@ -1,26 +1,27 @@
 <script lang="ts">
-  import { SvelteFlow, Background, Controls, type Node, type Edge } from "@xyflow/svelte";
+  import { SvelteFlow, Background, Controls, type Edge } from "@xyflow/svelte";
   import "@xyflow/svelte/dist/style.css";
   import type { ReplaySnapshot, TraceGraph } from "../dist/index.js";
   import OperatorNode from "./OperatorNode.svelte";
   import { layoutGraph,nodeId,portId,type FlowPlacement } from "./layout.js";
-  import { presentGraph } from "./model.js";
+  import { presentGraph,type OperatorFlowNode } from "./model.js";
   interface Props {graph:TraceGraph;snapshot:ReplaySnapshot;onNodeSelect?:(id:number)=>void;onEdgeSelect?:(id:number)=>void}
   let {graph,snapshot,onNodeSelect,onEdgeSelect}:Props=$props();
-  let placement=$state.raw<FlowPlacement|null>(null);
+  let resolved=$state.raw<{graph:TraceGraph;placement:FlowPlacement}|null>(null);
+  let placement=$derived(resolved?.graph===graph?resolved.placement:null);
   let failure=$state("");
   let generation=$state(0);
   // Only the graph reference is tracked. Host must keep it stable during one replay.
   $effect(()=>{
     const input=graph;
-    placement=null;failure="";
+    resolved=null;failure="";
     let cancelled=false;
-    layoutGraph(input).then(result=>{if(!cancelled){placement=result;generation++;}},error=>{if(!cancelled)failure=String(error);});
+    layoutGraph(input).then(result=>{if(!cancelled){resolved={graph:input,placement:result};generation++;}},error=>{if(!cancelled)failure=String(error);});
     return ()=>{cancelled=true;};
   });
   let presentation=$derived(placement?presentGraph(graph,placement.nodes,snapshot.frame):null);
   const nodeTypes={operator:OperatorNode};
-  let nodes:Node[]=$derived(placement?.nodes.map(p=>({id:nodeId(p.id),type:"operator",position:{x:p.x,y:p.y},width:p.width,height:p.height,data:{...presentation!.nodes.get(p.id)!},draggable:false,connectable:false,deletable:false,ariaLabel:"Operator "+presentation!.nodes.get(p.id)!.kind}))??[]);
+  let nodes:OperatorFlowNode[]=$derived(placement?.nodes.map(p=>({id:nodeId(p.id),type:"operator",position:{x:p.x,y:p.y},width:p.width,height:p.height,data:{...presentation!.nodes.get(p.id)!},draggable:false,connectable:false,deletable:false,ariaLabel:"Operator "+presentation!.nodes.get(p.id)!.kind}))??[]);
   let edges:Edge[]=$derived(placement?graph.edges.map(e=>{
     const state=presentation!.edges.get(e.id)!;
     return {id:"edge:"+e.id,source:nodeId(e.from),target:nodeId(e.to),sourceHandle:portId(e.from,"out",e.output),targetHandle:portId(e.to,"in",e.port),type:"smoothstep",

@@ -4,8 +4,9 @@
  import fixture from "./fixture.json";
  const bundle=fixture as TraceBundle;
  let input=$state.raw(bundle);
- let replay=$state.raw(createReplay(bundle));
- let snapshot=$state.raw(replay.getSnapshot());
+ const initialReplay=createReplay(bundle);
+ let replay=$state.raw(initialReplay);
+ let snapshot=$state.raw(initialReplay.getSnapshot());
  let selected=$state("");
  let error=$state("");
  function seek(cursor:number){snapshot=replay.seek(cursor);}

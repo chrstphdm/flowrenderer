@@ -1,13 +1,12 @@
 <script lang="ts">
-  import { Handle, Position, type NodeProps, type Node } from "@xyflow/svelte";
-  import type { NodePresentation } from "./model.js";
+  import { Handle, Position, type NodeProps } from "@xyflow/svelte";
+  import type { OperatorFlowNode } from "./model.js";
   import { portId } from "./layout.js";
   import { operatorIcon } from "./icons.js";
-  type Data=NodePresentation & Record<string,unknown>;
-  let {data}:NodeProps<Node<Data>>=$props();
+  let {data}:NodeProps<OperatorFlowNode>=$props();
   let p=$derived(data.placement);
   let icon=$derived(operatorIcon(data.kind));
-  const top=(i:number,n:number)=>50+(i-(n-1)/2)*24;
+  const top=(i:number,n:number)=>p.height/2+(i-(n-1)/2)*24;
 </script>
 <div class="card" class:active={data.active} style:height={p.height+"px"} style:width={p.width+"px"}>
   {#each p.inputs as port,i (port)}

@@ -27,6 +27,8 @@ Premier incrément, **pas encore de parité complète avec la démo SVG** : pas 
 ```bash
 npm install
 npm test
+npm run check:visual
+npm run test:layout
 npm run test:visual
 npm --prefix examples/svelte-consumer run dev
 npm --prefix examples/svelte-consumer exec -- playwright install chromium

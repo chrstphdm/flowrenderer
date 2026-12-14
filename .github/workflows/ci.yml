@@ -17,6 +17,8 @@ jobs:
       - run: npm test
       - run: npm run test:consumer
       - run: mkdir -p site && npm run demo:build
+      - run: npm run check:visual
+      - run: npm run test:layout
       - run: npm run test:visual
       - run: npm --prefix examples/svelte-consumer exec -- playwright install --with-deps chromium
       - run: npm run test:browser

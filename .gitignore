@@ -11,3 +11,5 @@ dist/
 visual/operator-icons.json
 examples/svelte-consumer/dist/
 examples/svelte-consumer/test-results/
+
+.visual-test/

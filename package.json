@@ -12,7 +12,9 @@
     "prepack": "npm run build",
     "test:consumer": "npm run build && node scripts/test-consumer.cjs",
     "test:visual": "npm run build && npm pack --ignore-scripts && npm --prefix examples/svelte-consumer install --no-audit --no-fund --ignore-scripts && npm --prefix examples/svelte-consumer run check && npm --prefix examples/svelte-consumer run build",
-    "test:browser": "npm --prefix examples/svelte-consumer run test:browser"
+    "test:browser": "npm --prefix examples/svelte-consumer run test:browser",
+    "test:layout": "npm run build && tsc -p tsconfig.visual-test.json && node --test tests/visual.test.cjs",
+    "check:visual": "npm run build && svelte-check --tsconfig tsconfig.visual.json --fail-on-warnings"
   },
   "license": "Apache-2.0",
   "main": "./dist/index.js",
