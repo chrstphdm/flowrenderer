@@ -49,7 +49,7 @@ jobs:
           CONTRACT: ${{ matrix.contract }}
         run: |
           node -e 'const fs=require("node:fs"),a=require("node:assert/strict");const files=fs.readdirSync("traces").filter(n=>n.endsWith(".json")&&!n.startsWith("_"));a.equal(files.length,660);for(const n of files){const t=JSON.parse(fs.readFileSync("traces/"+n)).trace;a.equal(t.schemaVersion??1,process.env.CONTRACT==="v1"?1:2)}'
-      - run: npm install --ignore-scripts --no-audit --no-fund
+      - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: npm run build
       - run: node prototype/test-imported.cjs traces
         env:
