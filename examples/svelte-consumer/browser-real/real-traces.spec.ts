@@ -60,6 +60,27 @@ for(const name of cases)test("real Zero Emit v2: "+name,async({page})=>{
   await expect(page.locator(".svelte-flow__edge")).toHaveCount(edges.length);
  }else await expect(page.getByText("No graph nodes in this trace.",{exact:false})).toBeVisible();
  await assertPrefix(page,bundle,0);
+ if(name==="fork"){
+  const group=edges.filter(e=>edges.some(f=>e.id!==f.id&&e.from===f.from&&e.output===f.output));
+  const members=group.filter(e=>e.from===group[0]!.from&&e.output===group[0]!.output);
+  const routes=await Promise.all(members.map(async e=>{
+   const label=page.locator('[data-channel-id="'+e.id+'"]');
+   await expect(label).toHaveAttribute("data-fork-count",String(members.length));
+   const path=page.locator('.svelte-flow__edge[data-id="edge:'+e.id+'"] path.svelte-flow__edge-path');
+   await expect(path).toHaveCount(1);
+   const geometry=await path.evaluate((p:SVGPathElement)=>{const l=p.getTotalLength();const point=(t:number)=>{const a=p.getPointAtLength(l*t);return [a.x,a.y];};return {start:point(0),early:point(.2),d:p.getAttribute("d")};});
+   return {geometry,box:await label.boundingBox()};
+  }));
+  for(let i=0;i<routes.length;i++)for(let j=i+1;j<routes.length;j++){
+   const a=routes[i]!,b=routes[j]!;
+   expect(a.geometry.start).toEqual(b.geometry.start);
+   expect(a.geometry.d).not.toBe(b.geometry.d);
+   expect(Math.hypot(a.geometry.early[0]!-b.geometry.early[0]!,a.geometry.early[1]!-b.geometry.early[1]!)).toBeGreaterThan(1);
+   expect(a.box).not.toBeNull();expect(b.box).not.toBeNull();
+   const x=a.box!,y=b.box!;
+   expect(x.x+x.width<=y.x||y.x+y.width<=x.x||x.y+x.height<=y.y||y.y+y.height<=x.y).toBe(true);
+  }
+ }
 
  // Exercise both sides of the first/last occurrence of every recorded event type.
  const checkpoints=new Set([0,events.length,Math.floor(events.length/2)]);
