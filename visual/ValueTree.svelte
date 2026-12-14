@@ -5,7 +5,7 @@
  const size=20;
  let expanded=$state(false),offset=$state(0);
  let array=$derived(Array.isArray(data)?data as readonly TraceData[]:null);
- let map=$derived(data!==null&&typeof data==="object"&&"map" in data?data.map:null);
+ let map=$derived(data!==null&&typeof data==="object"&&"map" in data&&Array.isArray(data.map)?data.map as readonly (readonly [string|number|boolean,TraceData])[]:null);
  let path=$derived(data!==null&&typeof data==="object"&&"path" in data?data.path:null);
  let count=$derived(array?.length??map?.length??0);
  let start=$derived(Math.min(offset,Math.max(0,Math.floor((count-1)/size)*size)));
