@@ -36,6 +36,7 @@ async function assertPrefix(page:Page,bundle:V2Bundle,cursor:number){
  await expect.poll(()=>page.getByTestId("console").textContent()).toBe(expected.console);
  for(const edge of bundle.trace.graph.edges){
   await expect(page.locator('[data-channel-id="'+edge.id+'"] .status')).toHaveText((expected.closed.has(edge.id)?"Closed":"Open")+" · "+expected.pending.get(edge.id)!.length);
+  await expect(page.locator('[data-channel-id="'+edge.id+'"] .channel-name')).toHaveText(edge.name??("Channel "+edge.id));
  }
 }
 
@@ -68,6 +69,19 @@ for(const name of cases)test("real Zero Emit v2: "+name,async({page})=>{
  }
  for(const cursor of [...checkpoints].sort((a,b)=>a-b)){
   await seek(page,cursor);await assertPrefix(page,bundle,cursor);
+  const observed=events.slice(0,cursor);
+  for(const node of nodes){
+   const discarded=observed.filter(e=>e.type==="discard"&&e.node===node.id).length;
+   const history=page.locator('[data-rejection-node="'+node.id+'"]');
+   if(discarded)await expect(history).toContainText("× "+discarded+" rejected");
+   else await expect(history).toHaveCount(0);
+  }
+  const last=observed.at(-1);
+  if(last?.type==="discard"){
+   const item=events.find(e=>e.type==="emit"&&e.item===last.item);
+   if(item?.type!=="emit")throw Error("Missing discarded value");
+   await expect(page.locator('[data-rejected-item="'+last.item+'"]')).toHaveText("· "+item.value.text);
+  }else await expect(page.locator("[data-rejected-item]")).toHaveCount(0);
  }
  expect(oracle(bundle,events.length).console).toBe(bundle.stdout.join("\n"));
 
