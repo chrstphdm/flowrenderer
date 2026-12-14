@@ -60,8 +60,9 @@
       ariaLabel:"Channel "+(e.name??e.id)+", "+state.pending+" pending, "+(state.closed?"closed":"open")};
   }):[]);
 </script>
-<div class="flow-panel"><div class="flow-view" aria-label="Recorded Nextflow workflow" data-flow-detail={detail}>
+<div class="flow-panel">
   <div class="detail-indicator" aria-label="Graph level of detail">{detail==="overview"?"Overview":detail==="grouped"?"Grouped":"Occurrences"} · {Math.round(zoom*100)}%</div>
+<div class="flow-view" aria-label="Recorded Nextflow workflow" data-flow-detail={detail}>
   {#if failure}<p role="alert">Layout unavailable: {failure}</p>
   {:else if !placement}<p role="status">Preparing graph…</p>
   {:else if !nodes.length}<p>No graph nodes in this trace. Recorded console output remains available to the host.</p>
@@ -106,7 +107,7 @@
 <style>
   .flow-panel{width:100%;height:100%;display:flex;flex-direction:column;min-height:350px}.event-strip{box-sizing:border-box;flex:0 0 74px;overflow:auto;background:#fff;border-top:1px solid #acbdb4;color:#263c35;padding:6px 10px;font:12px system-ui}.event-strip strong{display:block;overflow-wrap:anywhere}.event-values{display:flex;gap:4px;flex-wrap:wrap;align-items:center;margin-top:4px}.parent,.event-item{background:#edf1ef;border:1px solid #acbdb4;border-radius:4px;padding:2px 4px;overflow-wrap:anywhere}.event-strip[data-event-kind="discard"]{border-left:4px solid #a34a3d}.event-item{background:#e8f1f8}
   .flow-view{width:100%;flex:1;min-height:250px;background:#f3f6f3;color:#263c35;position:relative}
-  .detail-indicator{position:absolute;z-index:5;right:8px;top:8px;background:#fff;border:1px solid #acbdb4;border-radius:5px;padding:3px 7px;font:11px system-ui;pointer-events:none;color:#263c35}
+  .detail-indicator{flex:0 0 auto;background:#fff;border-bottom:1px solid #acbdb4;padding:3px 7px;font:11px system-ui;text-align:right;color:#263c35}
   .flow-view>p{padding:1rem;font:14px system-ui}.text-view{font:13px system-ui;padding:.5rem;color:inherit}.text-view button{font:inherit;cursor:pointer}.text-view li{margin:.25rem 0}.text-view summary{cursor:pointer}.text-tokens{display:inline-flex;flex-wrap:wrap;gap:4px;margin-left:6px;vertical-align:middle}
   @media(prefers-reduced-motion:reduce){.flow-view :global(*){animation-duration:0s!important;transition-duration:0s!important}}
 </style>
