@@ -21,7 +21,7 @@ test("all historical and v2 fixtures use the same event projection",()=>{
 });
 test("host can share an absolute cursor between graph and console; no implicit progress",()=>{
  const r=createReplay(fixture);
- assert.equal(API_VERSION,"0.6.3-alpha.0");assert.deepEqual(r.getInfo(),{version:2,eventCount:6,truncated:false});
+ assert.equal(API_VERSION,"0.6.4-alpha.0");assert.deepEqual(r.getInfo(),{version:2,eventCount:6,truncated:false});
  const a=r.seek(4),b=r.getSnapshot();assert.deepEqual(a,b);assert.notEqual(a,b);
  assert.deepEqual(a.console.rows.map(x=>x.text),["start","value: 7\nobserved"]);
  assert.equal(r.seek(1).frame.tokens.length,0);assert.equal(r.getSnapshot().console.rows.length,1);
@@ -68,4 +68,34 @@ test("invalid structure and item references rejected without executing script",(
  }
  const input={...fixture,presentation:{shortLabel(){throw Error("must not execute");}}};
  assert.doesNotThrow(()=>createReplay(input));
+});
+
+test("inspection pages preserve occurrence identity, exact totals and prefix isolation",()=>{
+ const graph={nodes:[0,1,2].map(id=>({id,kind:"map",line:1,column:1})),edges:[{id:0,from:0,to:1,port:0,output:0,name:null},{id:1,from:0,to:2,port:0,output:0,name:null}]};
+ const events=Array.from({length:25},(_,item)=>({step:item,type:"emit",node:0,output:0,item,parents:[],value:{text:String(item),data:item}}));
+ events.push({step:25,type:"deliver",edge:0,item:0},{step:26,type:"discard",node:1,item:0,reason:"filter"});
+ const r=createReplay({trace:{schemaVersion:2,graph,events,truncated:false}});
+ const q={kind:"channel",id:0};assert.equal(r.inspect(q).total,0);
+ r.seek(25);const a=r.inspect(q,20,20);assert.equal(a.total,25);assert.equal(a.rows.length,5);assert.equal(a.rows[0].token.key,"20:0");
+ assert.equal(r.inspect({kind:"channel",id:1}).rows[0].token.key,"0:1");
+ a.rows[0].token.data.value.text="changed";assert.equal(r.inspect(q,20).rows[0].token.data.value.text,"20");
+ r.seek(26);assert.equal(r.inspect(q).total,24);assert.equal(r.inspect({kind:"operator",id:1}).rows[0].token.key,"0:0");
+ assert.equal(r.inspect({kind:"rejections",id:1}).total,0);
+ r.seek(27);assert.equal(r.inspect({kind:"rejections",id:1}).rows[0].event.reason,"filter");
+ assert.deepEqual(r.inspect({kind:"history",id:0}).rows.map(r=>r.event.type),["emit","deliver","discard"]);
+ assert.equal(r.getCursor(),27);r.seek(0);
+ assert.equal(r.inspect({kind:"history",id:0}).item,null);assert.equal(r.inspect({kind:"history",id:0}).total,0);
+ assert.equal(r.inspect({kind:"rejections",id:1}).total,0);
+ assert.throws(()=>r.inspect(q,0,101),RangeError);assert.throws(()=>r.inspect(q,-1),RangeError);
+ assert.throws(()=>r.inspect({kind:"channel",id:99}),RangeError);
+});
+test("inspection traverses unique recorded ancestors without revealing later emissions",()=>{
+ const graph={nodes:[{id:0,kind:"of",line:1,column:1}],edges:[]};
+ const events=[[],[0],[0],[1,2]].map((parents,item)=>({step:item,type:"emit",node:0,output:0,item,parents,value:{text:"value "+item,data:{map:[[true,[item,{path:"/a"}]]]}}}));
+ const r=createReplay({trace:{schemaVersion:2,graph,events,truncated:false}}),q={kind:"ancestors",id:3};
+ r.seek(3);assert.equal(r.inspect(q).item,null);
+ r.seek(4);const a=r.inspect(q,0,2);assert.equal(a.total,3);assert.deepEqual(a.rows.map(x=>x.item.id),[1,2]);
+ assert.deepEqual(r.inspect(q,2,2).rows.map(x=>x.item.id),[0]);assert.deepEqual(a.item.parents,[1,2]);
+ assert.deepEqual(a.item.value.data,{map:[[true,[3,{path:"/a"}]]]});
+ r.seek(1);assert.equal(r.inspect(q).total,0);assert.equal(r.inspect({kind:"history",id:0}).rows.length,1);
 });

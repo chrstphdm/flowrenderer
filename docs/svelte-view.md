@@ -12,11 +12,13 @@ La projection publique V0.5.3 reste inchangée. Le sous-chemin expérimental `fl
  let snapshot=$state.raw(replay.getSnapshot());
  function seek(cursor:number){snapshot=replay.seek(cursor);}
 </script>
-<div style="height:440px">
+<div style="display:grid;grid-template-rows:440px auto">
  <FlowGraph graph={bundle.trace.graph} {snapshot} onNodeSelect={id=>console.log(id)}/>
 </div>
 <button onclick={()=>seek(0)}>Reset</button>
 ```
+
+Le conteneur de l’exemple réserve une hauteur au graphe et une seconde ligne automatique à l’alternative HTML. Ne pas contraindre l’ensemble à une hauteur fixe : en dépliant les détails, ceux-ci doivent repousser les contrôles et l’inspecteur suivants, pas les recouvrir.
 
 Le composant expose des compteurs de réception, émission, rejet, attente, sorties sans abonné et fermeture de channel ; les nombres sont des occurrences observées dans la projection, pas des tâches ni des temps. Les pictogrammes proviennent du catalogue original (HTML SVG généré à partir de constantes fiables). Les données de trace sont du texte échappé par Svelte. La vue détaillée HTML permet d'inspecter et sélectionner des opérateurs et channels sans canvas. Le composant reste en lecture seule. La console appartient à l'hôte et utilise exactement le même snapshot.
 
@@ -50,3 +52,7 @@ Les émissions observées animent un fantôme du port source vers le milieu du c
 ## V0.6.3 — zoom sémantique
 
 `detailMode` vaut `auto` par défaut, ou `overview`, `grouped`, `detail` sur décision de l'hôte. En mode automatique, une observation du viewport Svelte Flow déclenche la représentation sans recalcul ELK. Hystérésis : aperçu → groupes à 50 %, groupes → aperçu sous 40 %, groupes → occurrences à 90 %, occurrences → groupes sous 80 %. Les sauts directs restent possibles. Le placement, les ports, la topologie, le curseur et les compteurs restent identiques. Les groupes intermédiaires comptent toutes les occurrences en attente par type observable (y compris les copies sur chaque channel après un fork). Ils ne regroupent ni par valeur ni par causalité : un tableau n'est pas un tuple déduit. Les trois types les plus nombreux sont visibles, avec un surplus exact en nombre d'occurrences et de types ; les égalités sont départagées par identifiant de type. L'aperçu détaillé reste limité aux trois premières occurrences par file ; le texte accessible conserve ces aperçus et les huit groupes possibles indépendamment du zoom. Les fantômes de déplacement sont masqués dans les deux vues grossières sans relancer le rejeu ; la bande de transition reste visible. Aucun nœud ou lien n'est supprimé, aucun regroupement topologique ni culling n'est annoncé. La sélection exhaustive des occurrences, le parcours de filiation et le traitement des chevauchements sur les grands graphes restent à faire.
+
+## V0.6.4 — inspecteur autonome
+
+`import FlowInspector from "flowrenderer/inspector"`. Props : `session`, `cursor` (celui du snapshot affiché), `query` (sélection contrôlée par l'hôte), `onSelect` (y compris null). La session n'est jamais déplacée par l'inspecteur ; si son curseur diffère du curseur affiché, l'inspection est indisponible. Le consommateur branche onNodeSelect/onEdgeSelect/onTokenSelect vers operator/channel/history. La pagination (20 lignes) accède à toutes les occurrences présentes, sans se limiter aux aperçus du graphe. Les collections imbriquées sont dépliables et paginées par 20 éléments ; clés de map typées, chemin de fichier exact, aucune inférence tuple/liste. L'historique regroupe les événements observés portant l'identifiant d'item, toutes branches confondues ; il ne constitue pas un trajet causal unique d'une copie. Les ancêtres sont uniques et parcourus en largeur ; les rejets restent des événements distincts. Un retour avant l'émission n'affiche plus ni valeur, ni filiation, ni historique de cet item. Pas de surlignage du chemin sur le graphe dans cette version. L'inspecteur n'accède pas au code source ni aux données futures ; le host doit fournir la bonne session et réinitialiser sa sélection lors d'un changement de trace.

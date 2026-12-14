@@ -1,3 +1,7 @@
+## 0.6.4-alpha.0 — inspecteur
+
+Inspection paginée du préfixe, valeurs imbriquées, filiation, rejets et historique observé. Composant Svelte indépendant et sélection hôte.
+
 ## 0.6.3-alpha.0 — zoom sémantique
 
 Trois représentations pilotées par le zoom réel avec hystérésis, groupes exacts par type observable, contrôle hôte et alternative HTML indépendante. Aucun changement de trace, de placement ou de rejeu.

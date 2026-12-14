@@ -1,6 +1,6 @@
 {
   "name": "flowrenderer",
-  "version": "0.6.3-alpha.0",
+  "version": "0.6.4-alpha.0",
   "private": true,
   "type": "commonjs",
   "scripts": {
@@ -27,6 +27,10 @@
     "./svelte": {
       "svelte": "./visual/FlowGraph.svelte",
       "default": "./visual/FlowGraph.svelte"
+    },
+    "./inspector": {
+      "svelte": "./visual/FlowInspector.svelte",
+      "default": "./visual/FlowInspector.svelte"
     }
   },
   "files": [

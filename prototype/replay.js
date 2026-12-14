@@ -68,7 +68,33 @@ function createReplay(input){
   }
   return snapshot();
  }
+ function inspect(query,offset=0,limit=20){
+  if(!record(query)||!id(query.id)||!['channel','operator','rejections','history','ancestors'].includes(query.kind))throw new TypeError('Invalid inspection query');
+  if(!Number.isSafeInteger(offset)||offset<0||!Number.isSafeInteger(limit)||limit<1||limit>100)throw new RangeError('Inspection offset must be nonnegative and limit 1..100');
+  const {kind,id:target}=query;
+  if(kind==='channel'&&!trace.graph.edges.some(e=>e.id===target))throw new RangeError('Unknown channel');
+  if((kind==='operator'||kind==='rejections')&&!trace.graph.nodes.some(n=>n.id===target))throw new RangeError('Unknown operator');
+  const item=kind==='history'||kind==='ancestors'?frame.items.get(target)??null:null;
+  const rows=[];let total=0;
+  const add=row=>{if(total>=offset&&rows.length<limit)rows.push(row);total++;};
+  if(kind==='channel'||kind==='operator'){
+   for(const t of frame.tokens)if(kind==='channel'?t.place==='edge'&&t.edge===target:(t.place==='node'||t.place==='out')&&t.node===target)add({kind:'token',token:t});
+  }else if(kind==='rejections'){
+   for(const e of frame.rejections)if(e.node===target)add({kind:'event',event:e,item:frame.items.get(e.item)});
+  }else if(item&&kind==='history'){
+   for(let i=0;i<frame.cursor;i++){
+    const e=trace.events[i];if('item'in e&&e.item===target)add({kind:'event',event:e,item});
+   }
+  }else if(item&&kind==='ancestors'){
+   const seen=new Set([target]),queue=[];
+   const enqueue=ids=>{for(const n of ids)if(!seen.has(n)){seen.add(n);queue.push(n);}};
+   enqueue(item.parents);
+   for(let i=0;i<queue.length;i++){const parent=frame.items.get(queue[i]);if(parent){add({kind:'ancestor',item:parent});enqueue(parent.parents);}}
+  }
+  return structuredClone({cursor:frame.cursor,query:{kind,id:target},total,offset,limit,item,rows});
+ }
  return Object.freeze({
+  inspect,
   getInfo:()=>({...info}),
   getCursor:()=>frame.cursor,
   getLayout:()=>structuredClone(layout),
