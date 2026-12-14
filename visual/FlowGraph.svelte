@@ -4,7 +4,8 @@
   import type { ReplaySnapshot, TraceGraph } from "../dist/index.js";
   import OperatorNode from "./OperatorNode.svelte";
   import { layoutGraph,nodeId,portId,type FlowPlacement } from "./layout.js";
-  import { presentGraph,type OperatorFlowNode } from "./model.js";
+  import { presentGraph } from "./model.js";
+  import type { OperatorFlowNode } from "./xyflow-types.js";
   interface Props {graph:TraceGraph;snapshot:ReplaySnapshot;onNodeSelect?:(id:number)=>void;onEdgeSelect?:(id:number)=>void}
   let {graph,snapshot,onNodeSelect,onEdgeSelect}:Props=$props();
   let resolved=$state.raw<{graph:TraceGraph;placement:FlowPlacement}|null>(null);
@@ -40,7 +41,7 @@
         onnodeclick={({node})=>onNodeSelect?.(Number(node.id.slice(5)))}
         onedgeclick={({edge})=>onEdgeSelect?.(Number(edge.id.slice(5)))}>
         <Background/>
-        <Controls showInteractive={false}/>
+        <Controls showLock={false}/>
       </SvelteFlow>
     {/key}
   {/if}

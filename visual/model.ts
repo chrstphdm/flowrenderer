@@ -1,5 +1,4 @@
 import type { Frame, Item, TraceGraph } from "../dist/index.js";
-import type { Node } from "@xyflow/svelte";
 import type { Placement } from "./layout.js";
 export interface NodePresentation {
   readonly placement:Placement;
@@ -7,7 +6,6 @@ export interface NodePresentation {
   readonly received:number;readonly emitted:number;readonly discarded:number;readonly views:number;
   readonly waiting:number;readonly terminal:number;readonly preview:readonly Item[];
 }
-export type OperatorFlowNode=Node<NodePresentation & Record<string,unknown>,"operator">;
 export interface EdgePresentation {readonly id:number;readonly pending:number;readonly closed:boolean;readonly preview:readonly Item[]}
 export interface GraphPresentation {readonly nodes:ReadonlyMap<number,NodePresentation>;readonly edges:ReadonlyMap<number,EdgePresentation>}
 const previewLimit=3;

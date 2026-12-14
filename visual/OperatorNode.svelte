@@ -1,6 +1,6 @@
 <script lang="ts">
   import { Handle, Position, type NodeProps } from "@xyflow/svelte";
-  import type { OperatorFlowNode } from "./model.js";
+  import type { OperatorFlowNode } from "./xyflow-types.js";
   import { portId } from "./layout.js";
   import { operatorIcon } from "./icons.js";
   let {data}:NodeProps<OperatorFlowNode>=$props();
