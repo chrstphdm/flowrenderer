@@ -10,7 +10,8 @@ test("installed Svelte view follows external cursor and preserves console prefix
  await expect(page.getByTestId("console")).toHaveText("start");
  await page.getByRole("button",{name:"Next",exact:true}).click();
  await expect(page.getByTestId("cursor")).toHaveText("2/9");
- await expect(page.locator(".svelte-flow__edge").first()).toContainText("1");
+ await expect(page.locator(".svelte-flow__edge").first()).toHaveAttribute("aria-label","Channel 0, 1 pending, open");
+ await expect(page.getByText("Open · 1",{exact:true})).toBeVisible();
  await expect(page.locator(".svelte-flow__node").first()).toHaveAttribute("style",first!);
  for(let i=0;i<4;i++)await page.getByRole("button",{name:"Next",exact:true}).click();
  await expect(page.getByTestId("console")).toHaveText("start\nvalue: 7\nobserved");
