@@ -1,6 +1,6 @@
 ## 0.6.4-alpha.0 — inspecteur
 
-Inspection paginée du préfixe, valeurs imbriquées, filiation, rejets et historique observé. Composant Svelte indépendant et sélection hôte.
+Inspection paginée du préfixe, valeurs imbriquées, filiation, rejets et historique observé. Composant Svelte indépendant et sélection hôte. Correction du conteneur de détails HTML du consommateur ; validation Chromium synthétique 5/5 sur b74a6d9. Ajout d'une CI indépendante sur les traces réelles du simulateur Zero Emit (voir docs/real-trace-browser.md).
 
 ## 0.6.3-alpha.0 — zoom sémantique
 
