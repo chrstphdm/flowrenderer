@@ -1,0 +1,16 @@
+FlowRenderer
+Copyright 2026 the FlowRenderer contributors
+
+Licence proposal pending the owner's decision (see LICENSE_REVIEW.md).
+
+This product includes material derived from Zero Emit
+(https://github.com/chrstphdm/zeroemit), licensed under the Apache License,
+Version 2.0:
+
+- prototype/reference-fixtures.js: Nextflow scripts reproducing cases of the
+  Zero Emit conformance corpus (conformance/cases), and their expected outputs
+  copied from conformance/runs.json (recorded with Nextflow 26.10.7);
+- prototype/export-zeroemit-traces.mjs: reads a Zero Emit clone; it is not
+  part of the runtime and redistributes no Zero Emit code.
+
+No part of the official Nextflow training material is included.

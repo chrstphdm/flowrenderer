@@ -5,3 +5,12 @@ Les fichiers de `prototype/` sont la copie des sources expérimentales livrées 
 Avant une publication publique, confirmer la licence choisie avec le propriétaire, vérifier la provenance des sources et des sprites, ajouter LICENSE et les notices de tiers nécessaires. Aucun secret ni donnée réelle ne doit être commité. Les dépendances tierces devront être identifiées, épinglées et leurs notices conservées.
 
 Les scénarios de conformité reproduisent le corpus Zero Emit ; vérifier la compatibilité des licences avant publication. Ne pas redistribuer la formation officielle Nextflow.
+
+## État au 2026-12-14 (revue locale, PR de proposition)
+
+- [x] Provenance contrôlée : aucun secret, aucune donnée réelle, aucun appel réseau hors du chargement de PixiJS par la démo BiomeRenderer.
+- [x] Fichiers générés reproductibles depuis leurs sources (BiomeRenderer : `build-demo.py` régénère `biomes-v5.9.js`, `demo.html` et `demo-offline.html` à l'octet près).
+- [x] Proposition : Apache-2.0, même licence que le code de Zero Emit, avec `NOTICE` (attributions et tiers).
+- [ ] **Décision du propriétaire** sur la licence (Apache-2.0 proposée) : la PR reste en brouillon jusque-là.
+- [ ] Passage en public, puis Pages (Settings > Pages > Source : GitHub Actions) et lancement manuel du workflow.
+- [ ] Aucune publication npm pour l'instant.
