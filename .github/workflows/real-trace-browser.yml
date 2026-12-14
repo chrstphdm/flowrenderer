@@ -1,0 +1,52 @@
+name: Real trace browser
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  zeroemit-browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: chrstphdm/zeroemit
+          ref: 0e543368eef63550b30c41c3ba9e18dec3fcddbc
+          path: zeroemit-source
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.26.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: zeroemit-source/.nvmrc
+      - run: pnpm install --frozen-lockfile
+        working-directory: zeroemit-source
+      - run: pnpm build
+        working-directory: zeroemit-source
+      - name: Export actual simulator traces against recorded native outputs
+        run: node ../prototype/export-zeroemit-traces.mjs ../traces 20
+        working-directory: zeroemit-source
+      - run: npm install --ignore-scripts --no-audit --no-fund
+      - run: npm run build
+      - name: Verify the current v2 corpus with the independent ledger
+        run: |
+          node -e 'const fs=require("node:fs"),a=require("node:assert/strict");const files=fs.readdirSync("traces").filter(n=>n.endsWith(".json")&&!n.startsWith("_"));a.equal(files.length,660);for(const n of files)a.equal(JSON.parse(fs.readFileSync("traces/"+n)).trace.schemaVersion,2)'
+          node prototype/test-imported.cjs traces
+        env:
+          FLOWRENDERER_PUBLIC_API: '1'
+      - run: npm run test:visual
+      - run: npm --prefix examples/svelte-consumer exec -- playwright install --with-deps chromium
+      - name: Exercise installed consumer on actual traces
+        run: npm --prefix examples/svelte-consumer run test:browser -- --config=playwright.real.config.ts
+        env:
+          FLOWRENDERER_REAL_TRACES: ${{ github.workspace }}/traces
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: real-trace-browser-report
+          path: |
+            traces/_report.json
+            examples/svelte-consumer/test-results/
+          if-no-files-found: warn
