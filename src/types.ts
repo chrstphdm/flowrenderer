@@ -59,7 +59,15 @@ export interface ReplayInfo {readonly version:1|2;readonly eventCount:number;rea
 export interface Queue {readonly node:number;readonly port:number;readonly items:readonly Token[];readonly count:number;readonly closed:boolean}
 export interface EdgeStats {readonly pending:number;readonly closed:boolean}
 export interface Dependencies {readonly nodes:ReadonlyMap<number,"selected"|"upstream"|"downstream">;readonly edges:ReadonlyMap<number,"upstream"|"downstream">}
+export type InspectionQuery={readonly kind:"channel"|"operator"|"rejections"|"history"|"ancestors";readonly id:number};
+export type InspectionRow={readonly kind:"token";readonly token:Token}|{readonly kind:"event";readonly event:EmitEvent|DeliverEvent|DiscardEvent|LegacyViewEvent|ViewEvent;readonly item:Item}|{readonly kind:"ancestor";readonly item:Item};
+export interface InspectionPage {
+ readonly cursor:number;readonly query:InspectionQuery;readonly total:number;readonly offset:number;readonly limit:number;
+ readonly item:Item|null;readonly rows:readonly InspectionRow[];
+}
 export interface ReplaySession {
+ /** Current observed prefix only. Does not advance or rewind the session. */
+ inspect(query:InspectionQuery,offset?:number,limit?:number):InspectionPage;
  getInfo():ReplayInfo;
  getCursor():number;
  getLayout():GraphLayout;
