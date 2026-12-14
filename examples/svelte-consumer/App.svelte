@@ -39,5 +39,5 @@
  <section><h2>Recorded console</h2><p>{snapshot.console.partial?"Partial chronology":"Trace v2 · observed prefix"}</p><pre data-testid="console">{snapshot.console.rows.map(r=>r.text??"[Output unavailable]").join("\n")}</pre></section>
 </main>
 <style>
- main{font:15px system-ui;max-width:1180px;margin:20px auto;color:#263c35;padding:0 16px}.toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:15px 0}.graph{height:470px;border:1px solid #b5c3bb;margin-bottom:50px}button,input{font:inherit}button{padding:6px 12px}pre{background:#243d42;color:#edf5ed;padding:12px;min-height:60px;white-space:pre-wrap}h1{font-size:24px}h2{font-size:18px}
+ main{font:15px system-ui;max-width:1180px;margin:20px auto;color:#263c35;padding:0 16px}.toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:15px 0}.graph{display:grid;grid-template-rows:470px auto;border:1px solid #b5c3bb;margin-bottom:12px}button,input{font:inherit}button{padding:6px 12px}pre{background:#243d42;color:#edf5ed;padding:12px;min-height:60px;white-space:pre-wrap}h1{font-size:24px}h2{font-size:18px}
 </style>
