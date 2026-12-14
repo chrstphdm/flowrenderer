@@ -1,0 +1,24 @@
+import {test,expect} from "@playwright/test";
+test("installed Svelte view follows external cursor and preserves console prefix",async({page})=>{
+ const errors:string[]=[];page.on("pageerror",e=>errors.push(String(e)));
+ await page.goto("/");
+ await expect(page.locator(".svelte-flow__node")).toHaveCount(3);
+ await expect(page.locator(".svelte-flow__edge")).toHaveCount(2);
+ await expect(page.getByTestId("console")).toHaveText("");
+ const first=await page.locator(".svelte-flow__node").first().getAttribute("style");
+ await page.getByRole("button",{name:"Next",exact:true}).click();
+ await expect(page.getByTestId("console")).toHaveText("start");
+ await page.getByRole("button",{name:"Next",exact:true}).click();
+ await expect(page.getByTestId("cursor")).toHaveText("2/9");
+ await expect(page.locator(".svelte-flow__edge").first()).toHaveAttribute("aria-label","Channel 0, 1 pending, open");
+ await expect(page.getByText("Open · 1",{exact:true})).toBeVisible();
+ await expect(page.locator(".svelte-flow__node").first()).toHaveAttribute("style",first!);
+ for(let i=0;i<4;i++)await page.getByRole("button",{name:"Next",exact:true}).click();
+ await expect(page.getByTestId("console")).toHaveText("start\nvalue: 7\nobserved");
+ await page.getByRole("button",{name:"Reset",exact:true}).click();
+ await expect(page.getByTestId("console")).toHaveText("");
+ await page.getByText("Workflow details").click();
+ await page.getByRole("button",{name:"of · line 2",exact:true}).click();
+ await expect(page.getByTestId("selection")).toHaveText("Operator 0");
+ expect(errors).toEqual([]);
+});

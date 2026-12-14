@@ -1,0 +1,133 @@
+{
+  "trace": {
+    "schemaVersion": 2,
+    "graph": {
+      "nodes": [
+        {
+          "id": 0,
+          "kind": "of",
+          "line": 2,
+          "column": 3
+        },
+        {
+          "id": 1,
+          "kind": "filter",
+          "line": 3,
+          "column": 3
+        },
+        {
+          "id": 2,
+          "kind": "view",
+          "line": 4,
+          "column": 3
+        }
+      ],
+      "edges": [
+        {
+          "id": 0,
+          "from": 0,
+          "to": 1,
+          "port": 0,
+          "output": 0,
+          "name": null
+        },
+        {
+          "id": 1,
+          "from": 1,
+          "to": 2,
+          "port": 0,
+          "output": 0,
+          "name": null
+        }
+      ]
+    },
+    "truncated": false,
+    "events": [
+      {
+        "step": 0,
+        "type": "println",
+        "stdout": 0,
+        "count": 1
+      },
+      {
+        "step": 1,
+        "type": "emit",
+        "node": 0,
+        "output": 0,
+        "item": 0,
+        "parents": [],
+        "value": {
+          "text": "7",
+          "data": 7
+        }
+      },
+      {
+        "step": 2,
+        "type": "deliver",
+        "edge": 0,
+        "item": 0
+      },
+      {
+        "step": 3,
+        "type": "emit",
+        "node": 1,
+        "output": 0,
+        "item": 1,
+        "parents": [
+          0
+        ],
+        "value": {
+          "text": "7",
+          "data": 7
+        }
+      },
+      {
+        "step": 4,
+        "type": "deliver",
+        "edge": 1,
+        "item": 1
+      },
+      {
+        "step": 5,
+        "type": "view",
+        "node": 2,
+        "item": 1,
+        "index": 0,
+        "stdout": 1,
+        "count": 2
+      },
+      {
+        "step": 6,
+        "type": "emit",
+        "node": 2,
+        "output": 0,
+        "item": 2,
+        "parents": [
+          1
+        ],
+        "value": {
+          "text": "7",
+          "data": 7
+        }
+      },
+      {
+        "step": 7,
+        "type": "close",
+        "edge": 0
+      },
+      {
+        "step": 8,
+        "type": "close",
+        "edge": 1
+      }
+    ]
+  },
+  "stdout": [
+    "start",
+    "value: 7",
+    "observed"
+  ],
+  "viewLines": [
+    "value: 7\nobserved"
+  ]
+}

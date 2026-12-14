@@ -11,11 +11,11 @@ try{
  assert.ok(packed.files.every(f=>!f.path.startsWith("prototype/")&&!f.path.startsWith("tests/")));
  assert.ok(packed.files.some(f=>f.path==="dist/index.d.ts"));
  writeFileSync(join(tmp,"package.json"),JSON.stringify({name:"consumer",private:true,type:"module"}));
- run(npm,["install","--offline","--ignore-scripts","--no-audit","--no-fund",join(tmp,packed.filename)],tmp);
+ run(npm,["install","--ignore-scripts","--no-audit","--no-fund",join(tmp,packed.filename)],tmp);
  const program='import { createReplay, API_VERSION, type TraceBundle, type ReplaySnapshot } from "flowrenderer";\n'+
  'const bundle: TraceBundle = { trace: { schemaVersion: 2, graph: { nodes: [], edges: [] }, truncated: false, events: [{ step: 0, type: "println", stdout: 0, count: 1 }] }, stdout: ["hello"] };\n'+
  'const replay = createReplay(bundle); const result: ReplaySnapshot = replay.seek(1);\n'+
- 'if(result.console.rows[0]?.text !== "hello" || result.frame.tokens.length || API_VERSION !== "0.5.3-alpha.0") throw Error("consumer failed");\n'+
+ 'if(result.console.rows[0]?.text !== "hello" || result.frame.tokens.length || API_VERSION !== "0.6.0-alpha.0") throw Error("consumer failed");\n'+
  'if("FlowCore" in globalThis || "FlowReplay" in globalThis) throw Error("global pollution");\n';
  writeFileSync(join(tmp,"empty-types.d.ts"),"export {};\n");
  for(const ext of ["mts","cts"])writeFileSync(join(tmp,"consumer."+ext),program);
