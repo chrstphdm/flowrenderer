@@ -26,6 +26,6 @@
   .card{box-sizing:border-box;background:#fff;color:#243942;border:1px solid #81948e;border-radius:9px;padding:8px 10px;overflow:visible;font:12px system-ui,sans-serif;box-shadow:0 2px 6px #263e3718}
   .card.active{outline:2px solid #397761;outline-offset:2px}
   .head{display:flex;align-items:center;gap:8px;min-width:0}.head svg{width:32px;height:32px;flex-shrink:0}.name{display:grid;min-width:0}.name strong{font:600 14px ui-monospace,monospace;overflow:hidden;text-overflow:ellipsis}.name small{font-size:10px;color:#51645e}
-  .counts,.bottom{display:flex;justify-content:space-between;gap:4px;margin-top:6px;white-space:nowrap;font-variant-numeric:tabular-nums}.counts span{background:#edf1ef;border-radius:3px;padding:2px 4px}.counts .reject{color:#8e302b;background:#f8e6e1}.bottom,.preview{font-size:10px;color:#425650}.preview{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:3px}
+  .counts,.bottom{display:flex;justify-content:space-between;gap:4px;margin-top:6px;white-space:nowrap;font-variant-numeric:tabular-nums}.counts span{background:#edf1ef;border-radius:3px;padding:2px 4px}.counts .reject{color:#8e302b;background:#f8e6e1}.bottom{font-size:10px;color:#425650}
 .queue-preview{display:flex;gap:3px;margin-top:5px}.overflow{font:600 10px system-ui;margin-top:2px}
 </style>
