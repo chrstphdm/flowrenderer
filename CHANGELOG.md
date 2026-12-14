@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.3-alpha.0 — API de rejeu
+
+Session headless pilotée par le consommateur, snapshots indépendants, déclarations TypeScript, contrôle de structure et référence, démonstrateur utilisant la même session, test de tarball ESM/CJS. Aucun nouveau backend visuel ni publication.
+
 ## 0.5.2 — contrats v1/v2
 
 Validation explicite des versions et des plages stdout, println sans jeton, sorties view multilignes, projection par préfixe et scénario synthétique v2. Le modèle graphique SVG reste inchangé. Validation navigateur à réaliser.

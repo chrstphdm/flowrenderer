@@ -43,5 +43,5 @@ function consoleProjection(frame,scenario){
   recordedLines:version===2?rows.reduce((sum,r)=>sum+r.count,0):null};
 }
 function rejectionLabel(reason){return reasons[reason]??String(reason??'Motif non fourni');}
-root.FlowSemantics={validateBundle,consoleRows,consoleProjection,rejectionLabel};if(typeof module!=='undefined')module.exports=root.FlowSemantics;
+const api={validateBundle,consoleRows,consoleProjection,rejectionLabel};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.FlowSemantics=api;
 })(globalThis);

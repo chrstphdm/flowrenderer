@@ -14,5 +14,5 @@ function queues(plan,frame){
  return [...map.values()].sort((a,b)=>a.node-b.node||a.port-b.port).map(q=>({...q,count:q.items.length,closed:plan.edges.filter(e=>e.to===q.node&&e.port===q.port).every(e=>frame.closed.has(e.id))}));
 }
 function lineage(frame,id){const ancestors=new Set(),pending=[id];while(pending.length){const i=pending.pop();for(const p of frame.items.get(i)?.parents??[]){if(p===id||ancestors.has(p))continue;ancestors.add(p);pending.push(p)}}return ancestors;}
-root.FlowTransitions={describe,queues,lineage};if(typeof module!=='undefined')module.exports=root.FlowTransitions;
+const api={describe,queues,lineage};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.FlowTransitions=api;
 })(globalThis);

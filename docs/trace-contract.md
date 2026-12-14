@@ -11,3 +11,5 @@ FlowRenderer ne lance pas Nextflow. Il visualise les événements enregistrés p
 Le test de contrat inter-dépôts compile le simulateur aux SHA v1/v2 épinglés, exporte 20 graines par cas, vérifie les sorties contre les relevés natifs existants et les préfixes du graphe/console. Il ne relance pas Nextflow natif : la session Claude l'a validé dans #3. Les états intermédiaires ne sont pas prouvés équivalents au runtime natif. Le rendu SVG et le modèle de rétention historique restent inchangés. La convention d'affichage des identifiants de parcelles est isolée dans demo-theme.js, appliquée uniquement aux exemples embarqués. Les traces importées utilisent une présentation générique. Il ne s'agit pas encore d'une API publique stable.
 
 Pas de migration Svelte Flow/ELK ni de déploiement automatique. Le démonstrateur reste une maquette, avec un scénario v2 synthétique explicitement identifié.
+
+V0.5.3 : la projection est également disponible via [createReplay](public-api.md) ; l'horloge appartient au consommateur.
