@@ -40,7 +40,7 @@ test("data descriptors preserve observed types, no tuple inference",()=>{
  for(const [data,kind] of [[{path:"/tmp/x.fastq"},"file"],[{map:[["a",1]]},"map"],[[1,2],"array"],["<img>","string"],[0,"number"],[false,"boolean"],[null,"null"]]){
   A.equal(describeValue(data).kind,kind);
  }
- A.equal(describeValue({path:"/tmp/x.fastq"}).text,"x.fastq");A.equal(describeValue([1,2]).text,"2 items");
+ A.equal(describeValue({path:"/tmp/x.fastq"}).text,"x.fastq");A.equal(describeValue([1,2]).text,"[0] 1 · 2"); A.equal(describeValue([]).text,"0 items"); A.equal(describeValue([[1],2]).text,"2 items"); A.equal(describeValue(["A01",3]).text,'[0] "A01" · 2');
  A.match(describeValue("x".repeat(80)).text,/…$/);
 });
 test("fork occurrences remain distinct, previews bounded and rewind exact",async()=>{

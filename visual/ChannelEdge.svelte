@@ -21,6 +21,7 @@
 {/if}
 <EdgeLabel {x} {y}>
  <div class="channel-preview" data-channel-id={data?.id} data-channel-detail={data?.detail}>
+  <span class="channel-name" title={data?.name??("Channel "+data?.id)}>{data?.name??("Channel "+data?.id)}</span>
   <span class="status">{label}</span>
   {#if data?.detail==="detail"}
    {#each data.preview as token (token.key)}<TokenChip {token} onSelect={data.onTokenSelect}/>{/each}
@@ -31,7 +32,7 @@
 </EdgeLabel>
 <style>
  .channel-preview{display:grid;gap:3px;width:max-content;max-width:104px;min-width:54px;padding:3px;border-radius:5px;background:#f3f6f3eb;border:1px solid #acbdb4;color:#233c3a;font:11px system-ui;text-align:center}
- .status{font-weight:600;white-space:nowrap}.overflow{font:600 10px system-ui}
+ .channel-name{font:600 11px ui-monospace,monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}.status{font-weight:600;white-space:nowrap}.overflow{font:600 10px system-ui}
  .motion-ghost.coarse{visibility:hidden}.channel-preview[data-channel-detail="overview"]{font-size:16px;padding:5px 8px;max-width:none}
  @media(prefers-reduced-motion:reduce){.motion-ghost{display:none}}
 </style>

@@ -21,8 +21,11 @@
     <Handle type="source" position={Position.Right} id={portId(p.id,"out",port)} style={"top:"+top(i,p.outputs.length)+"px"} isConnectable={false}/>
   {/each}
   <div class="head"><svg viewBox="0 0 16 16" aria-hidden="true" shape-rendering="crispEdges">{@html icon}</svg><div class="name"><strong>{data.kind}</strong>{#if data.detail!=="overview"}<small>Line {data.line}{data.active?" · current event":""}</small>{/if}</div></div>
-  <div class="counts"><span title="Received">IN {data.received}</span><span title="Emitted">OUT {data.emitted}</span><span class:reject={data.discarded>0} title="Discarded">REJ {data.discarded}</span></div>
-  <div class="bottom"><span>Waiting {data.waiting}</span><span>Unsub. {data.terminal}</span></div>
+  <div class="counts">{#if data.detail!=="overview"}<span title="Received">IN {data.received}</span>{/if}<span title="Emitted">OUT {data.emitted}</span>{#if data.detail!=="overview"||data.discarded>0}<span class:reject={data.discarded>0} title="Discarded">REJ {data.discarded}</span>{/if}</div>
+  <div class="bottom">{#if data.detail!=="overview"||data.waiting>0}<span>Waiting {data.waiting}</span>{/if}{#if data.detail!=="overview"||data.terminal>0}<span>Unsub. {data.terminal}</span>{/if}</div>
+  {#if data.discarded>0}
+    <div class="rejection-history" data-rejection-node={p.id} title={data.currentRejection?"Item "+data.currentRejection.item+" · "+data.currentRejection.reason+" · "+data.currentRejection.text:"Recorded rejection history, not a channel"}>× {data.discarded} rejected{#if data.currentRejection}<span class="rejected-value" data-rejected-item={data.currentRejection.item}> · {data.currentRejection.text}</span>{/if}</div>
+  {/if}
   {#if data.detail==="detail"}
   {#if data.preview.length}<div class="queue-preview">{#each data.preview as token (token.key)}<TokenChip {token} onSelect={data.onTokenSelect} compact/>{/each}</div>{/if}
   {#if data.waiting>data.preview.length}<div class="overflow">+{data.waiting-data.preview.length} more waiting</div>{/if}
@@ -34,6 +37,7 @@
   .head{display:flex;align-items:center;gap:8px;min-width:0}.head svg{width:32px;height:32px;flex-shrink:0}.name{display:grid;min-width:0}.name strong{font:600 14px ui-monospace,monospace;overflow:hidden;text-overflow:ellipsis}.name small{font-size:10px;color:#51645e}
   .counts,.bottom{display:flex;justify-content:space-between;gap:4px;margin-top:6px;white-space:nowrap;font-variant-numeric:tabular-nums}.counts span{background:#edf1ef;border-radius:3px;padding:2px 4px}.counts .reject{color:#8e302b;background:#f8e6e1}.bottom{font-size:10px;color:#425650}
 .card[data-node-detail="overview"] .name strong{font-size:20px}.card[data-node-detail="overview"] .counts{font-size:13px}.card[data-node-detail="overview"] .bottom{font-size:12px}
+ .rejection-history{font:600 10px system-ui;color:#8e302b;background:#f8e6e1;border-left:3px solid #a34a3d;border-radius:3px;padding:3px 4px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rejected-value{font-family:ui-monospace,monospace}
  .queue-preview{display:flex;gap:3px;margin-top:5px}.overflow{font:600 10px system-ui;margin-top:2px}
  .event-pulse{pointer-events:none;position:absolute;inset:0;border:3px solid #477eaa;border-radius:9px;animation:recorded-pulse var(--duration) ease-out both}.event-pulse.rejected{border-color:#a34a3d}@keyframes recorded-pulse{0%{opacity:0;transform:scale(.97)}30%{opacity:1}100%{opacity:0;transform:scale(1.05)}}@media(prefers-reduced-motion:reduce){.event-pulse{display:none}}
 </style>
