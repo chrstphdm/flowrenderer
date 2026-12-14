@@ -12,6 +12,7 @@
   },
   "include": [
     "visual/layout.ts",
+    "visual/fork-routing.ts",
     "visual/model.ts",
     "visual/motion.ts",
     "visual/semantic.ts"

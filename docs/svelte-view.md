@@ -62,3 +62,7 @@ Les émissions observées animent un fantôme du port source vers le milieu du c
 Le nom de canal affiché sur son arête provient exclusivement du champ `name` de la trace ; sans nom, afficher son ID. Un tableau dont le premier élément est scalaire affiche sa position observée `[0]`, sa valeur et le nombre d'éléments. Il ne s'agit pas d'une inférence de tuple ou de clé de jointure. L'historique de rejet est distinct d'un canal et compte seulement les rejets observés au curseur ; la valeur rejetée est affichée uniquement lorsque l'événement courant est un rejet. La vue d'ensemble réduit les compteurs sans perte d'information dans les détails accessibles. Le badge de zoom est sorti de la surface du graphe.
 
 La séparation visuelle des branches de fork et la convergence animée des parents restent à examiner séparément. Aucun changement de trace, de logique de rejeu ou d'exécution.
+
+### Séparation des branches de fork
+
+Les canaux partageant le même port de sortie enregistré sont routés par des courbes distinctes, ordonnées par position du port d'arrivée puis ID. Le badge est placé sur sa propre courbe à 72 % du paramètre de Bézier, après divergence. Le port logique reste partagé, aucune duplication d'événement, ni nouvelle causalité. Les autres arêtes gardent leur routage historique. La séparation générale des badges sur des graphes denses n'est pas garantie ; le cas fork de la trace native est vérifié sous Chromium.

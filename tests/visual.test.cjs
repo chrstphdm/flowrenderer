@@ -112,3 +112,17 @@ test("group counts include all occurrences, including fork copies and overflow; 
  A.equal(presentGraph(graph,placement.nodes,replay.seek(0).frame).edges.get(0).groups.length,0);
  A.deepEqual(placement,original);
 });
+
+
+const {forkLanes,forkPath}=require("../.visual-test/fork-routing.js");
+test("fork lanes are deterministic, with actual shared endpoints and distinct curves",async()=>{
+ const graph={nodes:[n(0),n(1),n(2),n(3)],edges:[e(7,0,1,0,0),e(3,0,2,0,0),e(4,0,3,1,0)]};
+ const layout=await layoutGraph(graph),before=structuredClone(graph);
+ const lanes=forkLanes(graph,layout.nodes);
+ A.equal(lanes.size,2);A.equal(lanes.has(4),false);
+ A.deepEqual([...lanes].sort(),[...forkLanes({...graph,edges:[...graph.edges].reverse()},layout.nodes)].sort());
+ const g={sourceX:10,sourceY:100,targetX:160,targetY:100};
+ const a=forkPath(g,lanes.get(7)),b=forkPath(g,lanes.get(3));
+ A.ok(a[0].startsWith("M 10 100 C ")&&a[0].endsWith("160 100"));A.ok(b[0].startsWith("M 10 100 C ")&&b[0].endsWith("160 100"));
+ A.notEqual(a[0],b[0]);A.notEqual(a[2],b[2]);A.deepEqual(graph,before);
+});
