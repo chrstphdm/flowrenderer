@@ -13,6 +13,7 @@
   "include": [
     "visual/layout.ts",
     "visual/model.ts",
-    "visual/motion.ts"
+    "visual/motion.ts",
+    "visual/semantic.ts"
   ]
 }

@@ -1,3 +1,7 @@
+## 0.6.3-alpha.0 — zoom sémantique
+
+Trois représentations pilotées par le zoom réel avec hystérésis, groupes exacts par type observable, contrôle hôte et alternative HTML indépendante. Aucun changement de trace, de placement ou de rejeu.
+
 ## 0.6.2-alpha.0 — transitions observées
 
 Animations d'émission/réception, pulse opérateur, bande de filiation et rejet, activation hôte et reduced motion. Aucune nouvelle sémantique ni horloge.
