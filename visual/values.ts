@@ -3,7 +3,7 @@ export const PREVIEW_LIMIT=3;
 export type ValueKind="file"|"map"|"array"|"string"|"number"|"boolean"|"null"|"unknown";
 export interface ValuePreview {readonly kind:ValueKind;readonly label:string;readonly symbol:string;readonly text:string}
 const clip=(text:string,n=18)=>Array.from(text).length>n?Array.from(text).slice(0,n-1).join("")+"…":text;
-const meta:Record<ValueKind,readonly [string,string]>={file:["File","FILE"],map:["Map","MAP"],array:["Array (list or tuple not distinguished)","[ ]"],string:["String","Aa"],number:["Number","#"],boolean:["Boolean","T/F"],null:["Null","∅"],unknown:["Unknown","?"]};
+export const kindMeta:Record<ValueKind,readonly [string,string]>={file:["File","FILE"],map:["Map","MAP"],array:["Array (list or tuple not distinguished)","[ ]"],string:["String","Aa"],number:["Number","#"],boolean:["Boolean","T/F"],null:["Null","∅"],unknown:["Unknown","?"]};
 /** TraceData has no tuple tag. Never infer one from shape or contents. */
 export function describeValue(data:TraceData):ValuePreview{
   let kind:ValueKind="unknown",text="?";
@@ -15,7 +15,7 @@ export function describeValue(data:TraceData):ValuePreview{
   }else if(typeof data==="string"){kind="string";text=JSON.stringify(data);}
   else if(typeof data==="number"){kind="number";text=String(data);}
   else if(typeof data==="boolean"){kind="boolean";text=String(data);}
-  return {kind,label:meta[kind][0],symbol:meta[kind][1],text:clip(text)};
+  return {kind,label:kindMeta[kind][0],symbol:kindMeta[kind][1],text:clip(text)};
 }
 export function tokenLabel(token:Token):string{
   const v=describeValue(token.data.value.data);

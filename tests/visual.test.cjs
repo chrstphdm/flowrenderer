@@ -80,3 +80,35 @@ test("fork animation follows real occurrences and is bounded without changing co
  const snap=r.seek(1),before=structuredClone(snap);const m=planMotion(graph,snap,0,true,5000);
  A.equal(m.duration,1000);A.equal(m.edges.length,12);A.equal(new Set(m.edges.map(x=>x.key)).size,12);A.equal(snap.frame.tokens.length,15);A.deepEqual(snap,before);
 });
+
+const {detailForZoom,observedKind,groupPreview}=require("../.visual-test/semantic.js");
+test("semantic zoom uses hysteresis and handles direct jumps",()=>{
+ A.equal(detailForZoom(.2),"overview");A.equal(detailForZoom(.6),"grouped");A.equal(detailForZoom(1),"detail");
+ A.equal(detailForZoom(.48,"overview"),"overview");A.equal(detailForZoom(.48,"grouped"),"grouped");
+ A.equal(detailForZoom(.85,"grouped"),"grouped");A.equal(detailForZoom(.85,"detail"),"detail");
+ A.equal(detailForZoom(.39,"detail"),"overview");A.equal(detailForZoom(1.2,"overview"),"detail");
+ A.equal(detailForZoom(NaN,"grouped"),"grouped");
+});
+test("group counts include all occurrences, including fork copies and overflow; independent of previews",async()=>{
+ const graph={nodes:[n(0),n(1),n(2)],edges:[e(0,0,1,0,0),e(1,0,2,0,0)]};
+ const data=[7,7,{path:"a"},[1,2],{map:[["x",4]]},"a",true,null];
+ for(const v of data)A.equal(observedKind(v),describeValue(v).kind);
+ const events=Array.from({length:512},(_,item)=>({step:item,type:"emit",node:0,output:0,item,parents:[],value:{text:JSON.stringify(data[item%8]),data:data[item%8]}}));
+ events.push({step:512,type:"deliver",edge:0,item:0});
+ const replay=createReplay({trace:{schemaVersion:2,graph,events,truncated:false},stdout:[],viewLines:[]});
+ const placement=await layoutGraph(graph),original=structuredClone(placement);
+ const p=presentGraph(graph,placement.nodes,replay.seek(512).frame);
+ for(const id of [0,1]){
+  const edge=p.edges.get(id);A.equal(edge.pending,512);A.equal(edge.preview.length,3);
+  A.equal(edge.groups.reduce((s,g)=>s+g.count,0),512);
+  A.equal(edge.groups.find(g=>g.kind==="number").count,128);
+  const x=groupPreview(edge.groups);A.equal(x.visible.length,3);A.equal(x.hiddenKinds,4);A.equal(x.hiddenCount,256);
+  A.equal(x.visible.reduce((s,g)=>s+g.count,0)+x.hiddenCount,512);
+ }
+ const next=presentGraph(graph,placement.nodes,replay.seek(513).frame);
+ A.equal(next.edges.get(0).groups.find(g=>g.kind==="number").count,127);
+ A.equal(next.edges.get(1).groups.find(g=>g.kind==="number").count,128);
+ A.deepEqual(next.nodes.get(1).groups.map(g=>[g.kind,g.count]),[["number",1]]);
+ A.equal(presentGraph(graph,placement.nodes,replay.seek(0).frame).edges.get(0).groups.length,0);
+ A.deepEqual(placement,original);
+});
