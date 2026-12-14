@@ -11,6 +11,7 @@
  let error=$state("");
  let animateStep=$state(false);
  let motionDurationMs=$state(320);
+ let detailMode=$state<"auto"|"overview"|"grouped"|"detail">("auto");
  function seek(cursor:number,animate=false){animateStep=animate;snapshot=replay.seek(cursor);}
  async function load(event:Event){
    const file=(event.currentTarget as HTMLInputElement).files?.[0];if(!file)return;
@@ -25,11 +26,12 @@
   <button onclick={()=>seek(snapshot.frame.cursor+1,true)} disabled={snapshot.frame.cursor===replay.getInfo().eventCount}>Next</button>
   <label>Event <input type="range" min="0" max={replay.getInfo().eventCount} value={snapshot.frame.cursor} oninput={e=>seek(Number(e.currentTarget.value))}/></label>
   <label>Motion <select bind:value={motionDurationMs}><option value={320}>Normal</option><option value={0}>Off</option></select></label>
+  <label>Detail <select bind:value={detailMode}><option value="auto">Auto</option><option value="overview">Overview</option><option value="grouped">Grouped</option><option value="detail">Occurrences</option></select></label>
   <output data-testid="cursor">{snapshot.frame.cursor}/{replay.getInfo().eventCount}</output>
   <label>Import <input type="file" accept=".json,application/json" onchange={load}/></label>
  </div>
  {#if error}<p role="alert">{error}</p>{/if}
- <div class="graph"><FlowGraph graph={input.trace.graph} {snapshot} {animateStep} {motionDurationMs} onNodeSelect={id=>selected="Operator "+id} onEdgeSelect={id=>selected="Channel "+id} onTokenSelect={token=>selected="Item "+token.item+" · "+token.key+" · "+token.data.value.text}/></div>
+ <div class="graph"><FlowGraph graph={input.trace.graph} {snapshot} {animateStep} {motionDurationMs} {detailMode} onNodeSelect={id=>selected="Operator "+id} onEdgeSelect={id=>selected="Channel "+id} onTokenSelect={token=>selected="Item "+token.item+" · "+token.key+" · "+token.data.value.text}/></div>
  <p data-testid="selection">{selected||"Select an operator or channel."}</p>
  <section><h2>Recorded console</h2><p>{snapshot.console.partial?"Partial chronology":"Trace v2 · observed prefix"}</p><pre data-testid="console">{snapshot.console.rows.map(r=>r.text??"[Output unavailable]").join("\n")}</pre></section>
 </main>
