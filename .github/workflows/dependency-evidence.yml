@@ -14,7 +14,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
-      - name: Resolve actual dependencies and generate lockfiles
+      - name: Install locked root and consumer dependencies
         run: |
           npm ci --ignore-scripts --no-audit --no-fund
           npm run test:visual
@@ -24,7 +24,7 @@ jobs:
           node scripts/dependency-evidence.cjs
           cp package-lock.json .zeroemit/dependency-evidence/root-lock.json
           cp examples/svelte-consumer/package-lock.json .zeroemit/dependency-evidence/consumer-lock.json
-          node -e 'const fs=require("node:fs");for(const line of fs.readFileSync("examples/svelte-consumer/package-lock.json","utf8").trimEnd().split("\n"))console.log("FLOW_CONSUMER_LOCK "+line)'
+          git diff --exit-code -- package-lock.json examples/svelte-consumer/package-lock.json
       - name: Check frozen root install
         run: |
           npm ci --ignore-scripts --no-audit --no-fund
