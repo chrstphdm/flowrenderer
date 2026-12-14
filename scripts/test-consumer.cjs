@@ -15,7 +15,7 @@ try{
  const program='import { createReplay, API_VERSION, type TraceBundle, type ReplaySnapshot } from "flowrenderer";\n'+
  'const bundle: TraceBundle = { trace: { schemaVersion: 2, graph: { nodes: [], edges: [] }, truncated: false, events: [{ step: 0, type: "println", stdout: 0, count: 1 }] }, stdout: ["hello"] };\n'+
  'const replay = createReplay(bundle); const result: ReplaySnapshot = replay.seek(1);\n'+
- 'if(result.console.rows[0]?.text !== "hello" || result.frame.tokens.length || API_VERSION !== "0.6.1-alpha.0") throw Error("consumer failed");\n'+
+ 'if(result.console.rows[0]?.text !== "hello" || result.frame.tokens.length || API_VERSION !== "0.6.2-alpha.0") throw Error("consumer failed");\n'+
  'if("FlowCore" in globalThis || "FlowReplay" in globalThis) throw Error("global pollution");\n';
  writeFileSync(join(tmp,"empty-types.d.ts"),"export {};\n");
  for(const ext of ["mts","cts"])writeFileSync(join(tmp,"consumer."+ext),program);
