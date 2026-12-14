@@ -8,7 +8,12 @@ export const kindMeta:Record<ValueKind,readonly [string,string]>={file:["File","
 export function describeValue(data:TraceData):ValuePreview{
   let kind:ValueKind="unknown",text="?";
   if(data===null){kind="null";text="null";}
-  else if(Array.isArray(data)){kind="array";text=data.length+" items";}
+  else if(Array.isArray(data)){
+    kind="array";text=data.length+" items";
+    const first=data[0];
+    // Preview a recorded position, not an inferred key or a tuple type.
+    if(first!==undefined&&(first===null||typeof first==="string"||typeof first==="number"||typeof first==="boolean"))text="[0] "+clip(JSON.stringify(first),8)+" · "+data.length;
+  }
   else if(typeof data==="object"){
     if("path" in data&&typeof data.path==="string"){kind="file";text=data.path.split(/[\\/]/).at(-1)||data.path;}
     else if("map" in data&&Array.isArray(data.map)){kind="map";text=data.map.length+" keys";}
