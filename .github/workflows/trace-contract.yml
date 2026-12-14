@@ -1,0 +1,55 @@
+name: Trace contract
+on:
+  pull_request:
+    paths:
+      - 'prototype/**'
+      - '.github/workflows/trace-contract.yml'
+      - 'package.json'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  real-traces:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - contract: v1
+            sha: 2bae5474b951603829782657475d7609291be4fd
+          - contract: v2
+            sha: 549ee859e615e52c7dc1862dfbcf021e29d8f57a
+    name: Simulator trace ${{ matrix.contract }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: chrstphdm/zeroemit
+          ref: ${{ matrix.sha }}
+          path: zeroemit-source
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.26.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: zeroemit-source/.nvmrc
+      - run: pnpm install --frozen-lockfile
+        working-directory: zeroemit-source
+      - run: pnpm build
+        working-directory: zeroemit-source
+      - name: Export authentic simulator traces against recorded native outputs
+        run: node ../prototype/export-zeroemit-traces.mjs ../traces 20
+        working-directory: zeroemit-source
+      - name: Verify the expected schema and case count
+        env:
+          CONTRACT: ${{ matrix.contract }}
+        run: |
+          node -e 'const fs=require("node:fs"),a=require("node:assert/strict");const files=fs.readdirSync("traces").filter(n=>n.endsWith(".json")&&!n.startsWith("_"));a.equal(files.length,660);for(const n of files){const t=JSON.parse(fs.readFileSync("traces/"+n)).trace;a.equal(t.schemaVersion??1,process.env.CONTRACT==="v1"?1:2)}'
+      - run: node prototype/test-imported.cjs traces
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: trace-validation-${{ matrix.contract }}
+          path: traces/_report.json
+          if-no-files-found: warn

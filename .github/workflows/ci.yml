@@ -14,3 +14,4 @@ jobs:
         with:
           node-version-file: .nvmrc
       - run: npm test
+      - run: mkdir -p site && npm run demo:build

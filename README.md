@@ -17,3 +17,5 @@ npm run demo:build
 Ouvrir `site/index.html` sur ordinateur. CI de tests Node ajoutée ; le workflow Pages est manuel et nécessite une configuration Pages (source GitHub Actions) et la validation de la publication.
 
 Lire [AGENTS.md](AGENTS.md) et [LICENSE_REVIEW.md](LICENSE_REVIEW.md). Le package reste privé et non publié sur npm.
+
+La CI Trace contract vérifie les deux versions sur des traces du simulateur Zero Emit épinglé (660 par contrat), sans exécuter Nextflow natif. Le site de démonstration conserve les exemples environnementaux, mais leur mise en forme est une politique d'exemple distincte du rendu.
