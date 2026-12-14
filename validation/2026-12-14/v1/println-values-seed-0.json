@@ -1,0 +1,36 @@
+{
+  "code": "workflow {\n    def tile = [id: 'A01', oil: 42]\n    println('plain')\n    println(tile)\n    println(\"tile ${tile.id} has ${tile.oil} oil, ${tile['oil'] * 2} doubled\")\n    println([tile.id, tile.oil > 40, tile.missing])\n    println('no ${interpolation}')\n}\n",
+  "seed": 0,
+  "stdout": [
+    "plain",
+    "[id:A01, oil:42]",
+    "tile A01 has 42 oil, 84 doubled",
+    "[A01, true, null]",
+    "no ${interpolation}"
+  ],
+  "viewLines": [],
+  "trace": {
+    "graph": {
+      "nodes": [],
+      "edges": []
+    },
+    "events": [],
+    "truncated": false
+  },
+  "status": "success",
+  "error": null,
+  "diagnostics": [],
+  "reference": {
+    "nextflow": "26.10.7",
+    "case": "cases/println-values",
+    "stdout": [
+      "plain",
+      "[id:A01, oil:42]",
+      "tile A01 has 42 oil, 84 doubled",
+      "[A01, true, null]",
+      "no ${interpolation}"
+    ],
+    "unordered": false,
+    "conforms": true
+  }
+}
