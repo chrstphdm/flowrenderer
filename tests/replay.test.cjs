@@ -21,7 +21,7 @@ test("all historical and v2 fixtures use the same event projection",()=>{
 });
 test("host can share an absolute cursor between graph and console; no implicit progress",()=>{
  const r=createReplay(fixture);
- assert.equal(API_VERSION,"0.6.2-alpha.0");assert.deepEqual(r.getInfo(),{version:2,eventCount:6,truncated:false});
+ assert.equal(API_VERSION,"0.6.3-alpha.0");assert.deepEqual(r.getInfo(),{version:2,eventCount:6,truncated:false});
  const a=r.seek(4),b=r.getSnapshot();assert.deepEqual(a,b);assert.notEqual(a,b);
  assert.deepEqual(a.console.rows.map(x=>x.text),["start","value: 7\nobserved"]);
  assert.equal(r.seek(1).frame.tokens.length,0);assert.equal(r.getSnapshot().console.rows.length,1);

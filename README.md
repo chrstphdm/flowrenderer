@@ -1,6 +1,6 @@
 # FlowRenderer
 
-Version expérimentale : **0.6.2-alpha.0** (API headless et contrats v1/v2). Les sources historiques intactes sont dans [`prototype/`](prototype/README.md).
+Version expérimentale : **0.6.3-alpha.0** (API headless et contrats v1/v2). Les sources historiques intactes sont dans [`prototype/`](prototype/README.md).
 
 Visualisation de workflows **Nextflow** : opérateurs, channels, filiation, rejets et rejeu. Aucun moteur d’exécution, aucune règle de jeu.
 
