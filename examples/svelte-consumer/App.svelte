@@ -26,7 +26,7 @@
   <button onclick={()=>seek(snapshot.frame.cursor+1,true)} disabled={snapshot.frame.cursor===replay.getInfo().eventCount}>Next</button>
   <label>Event <input type="range" min="0" max={replay.getInfo().eventCount} value={snapshot.frame.cursor} oninput={e=>seek(Number(e.currentTarget.value))}/></label>
   <label>Motion <select bind:value={motionDurationMs}><option value={320}>Normal</option><option value={0}>Off</option></select></label>
-  <label>Detail <select bind:value={detailMode}><option value="auto">Auto</option><option value="overview">Overview</option><option value="grouped">Grouped</option><option value="detail">Occurrences</option></select></label>
+  <label>Detail <select aria-label="Detail" bind:value={detailMode}><option value="auto">Auto</option><option value="overview">Overview</option><option value="grouped">Grouped</option><option value="detail">Occurrences</option></select></label>
   <output data-testid="cursor">{snapshot.frame.cursor}/{replay.getInfo().eventCount}</output>
   <label>Import <input type="file" accept=".json,application/json" onchange={load}/></label>
  </div>
