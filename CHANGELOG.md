@@ -1,3 +1,7 @@
+## 0.6.2-alpha.0 — transitions observées
+
+Animations d'émission/réception, pulse opérateur, bande de filiation et rejet, activation hôte et reduced motion. Aucune nouvelle sémantique ni horloge.
+
 ## 0.6.1-alpha.0 — occurrences visibles
 
 Jetons typés dans les channels et files d'attente, aperçu borné à trois, surplus exact, sélection d'occurrence, aucun changement de projection. Pas encore d'animation.

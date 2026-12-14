@@ -55,3 +55,28 @@ test("fork occurrences remain distinct, previews bounded and rewind exact",async
  const waiting=after.nodes.get(1).preview[0];A.equal(waiting.key,"0:0");A.match(tokenLabel(waiting),/input 0/);
  A.equal(presentGraph(graph,placement.nodes,replay.seek(0).frame).edges.get(0).preview.length,0);
 });
+
+const {eventPresentation,planMotion}=require("../.visual-test/motion.js");
+test("motion is requested only for a consecutive displayed cursor",()=>{
+ const r=createReplay(fixture),g=fixture.trace.graph;
+ const a=r.seek(2);A.equal(planMotion(g,a,null,true),null);A.equal(planMotion(g,a,0,true),null);A.equal(planMotion(g,a,2,true),null);A.equal(planMotion(g,a,1,false),null);A.equal(planMotion(g,a,1,true,0),null);
+ const emit=planMotion(g,a,1,true);A.equal(emit.node,0);A.equal(emit.kind,"source");A.deepEqual(emit.edges.map(e=>[e.edge,e.item.id,e.key,e.direction]),[[0,0,"0:0","emit"]]);
+ const b=r.seek(3),receive=planMotion(g,b,2,true);A.equal(receive.node,1);A.deepEqual(receive.edges.map(e=>[e.edge,e.item.id,e.key,e.direction]),[[0,0,"0:0","deliver"]]);
+ const transform=r.seek(4),p=eventPresentation(g,transform);A.equal(p.kind,"derive");A.deepEqual(p.parents.map(x=>[x.id,x.local,x.retained]),[[0,1,0]]);
+ A.equal(planMotion(g,r.seek(1),0,true),null);A.equal(planMotion(g,r.seek(8),7,true),null);
+});
+test("parent descriptions distinguish retained and historical inputs; rejected values never create edge motions",()=>{
+ const graph={nodes:[n(0),{...n(1),kind:"combine"},n(2)],edges:[e(0,0,1,0,0),e(1,1,2,0,0)]};
+ const emit=(step,node,item,parents)=>({step,type:"emit",node,output:0,item,parents,value:{text:String(item),data:item}});
+ const events=[emit(0,0,0,[]),{step:1,type:"deliver",edge:0,item:0},emit(2,1,1,[0]),{step:3,type:"discard",node:1,item:0,reason:"filter"},emit(4,1,2,[0])];
+ const r=createReplay({trace:{schemaVersion:2,graph,events,truncated:false},stdout:[],viewLines:[]});
+ const a=eventPresentation(graph,r.seek(3));A.deepEqual(a.parents.map(p=>[p.id,p.local,p.retained]),[[0,1,1]]);
+ const rejected=r.seek(4);A.equal(eventPresentation(graph,rejected).reason,"filter");A.equal(planMotion(graph,rejected,3,true).kind,"discard");A.equal(planMotion(graph,rejected,3,true).edges.length,0);
+ const b=eventPresentation(graph,r.seek(5));A.deepEqual(b.parents.map(p=>[p.id,p.local,p.retained]),[[0,0,0]]);
+});
+test("fork animation follows real occurrences and is bounded without changing counts",()=>{
+ const graph={nodes:Array.from({length:16},(_,i)=>n(i)),edges:Array.from({length:15},(_,i)=>e(i,0,i+1,0,0))};
+ const r=createReplay({trace:{schemaVersion:2,graph,truncated:false,events:[{step:0,type:"emit",node:0,output:0,item:0,parents:[],value:{text:"x",data:"x"}}]},stdout:[],viewLines:[]});
+ const snap=r.seek(1),before=structuredClone(snap);const m=planMotion(graph,snap,0,true,5000);
+ A.equal(m.duration,1000);A.equal(m.edges.length,12);A.equal(new Set(m.edges.map(x=>x.key)).size,12);A.equal(snap.frame.tokens.length,15);A.deepEqual(snap,before);
+});

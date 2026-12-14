@@ -9,10 +9,12 @@
  let snapshot=$state.raw(initialReplay.getSnapshot());
  let selected=$state("");
  let error=$state("");
- function seek(cursor:number){snapshot=replay.seek(cursor);}
+ let animateStep=$state(false);
+ let motionDurationMs=$state(320);
+ function seek(cursor:number,animate=false){animateStep=animate;snapshot=replay.seek(cursor);}
  async function load(event:Event){
    const file=(event.currentTarget as HTMLInputElement).files?.[0];if(!file)return;
-   try{const b=JSON.parse(await file.text());const r=createReplay(b);input=b;replay=r;snapshot=r.getSnapshot();selected="";error="";}catch(e){error=String(e);}
+   try{const b=JSON.parse(await file.text());const r=createReplay(b);animateStep=false;input=b;replay=r;snapshot=r.getSnapshot();selected="";error="";}catch(e){error=String(e);}
  }
 </script>
 <main>
@@ -20,13 +22,14 @@
  <p>Host-controlled graph · synthetic sample or imported trace bundle · no execution.</p>
  <div class="toolbar">
   <button onclick={()=>seek(0)}>Reset</button><button onclick={()=>seek(snapshot.frame.cursor-1)} disabled={snapshot.frame.cursor===0}>Previous</button>
-  <button onclick={()=>seek(snapshot.frame.cursor+1)} disabled={snapshot.frame.cursor===replay.getInfo().eventCount}>Next</button>
+  <button onclick={()=>seek(snapshot.frame.cursor+1,true)} disabled={snapshot.frame.cursor===replay.getInfo().eventCount}>Next</button>
   <label>Event <input type="range" min="0" max={replay.getInfo().eventCount} value={snapshot.frame.cursor} oninput={e=>seek(Number(e.currentTarget.value))}/></label>
+  <label>Motion <select bind:value={motionDurationMs}><option value={320}>Normal</option><option value={0}>Off</option></select></label>
   <output data-testid="cursor">{snapshot.frame.cursor}/{replay.getInfo().eventCount}</output>
   <label>Import <input type="file" accept=".json,application/json" onchange={load}/></label>
  </div>
  {#if error}<p role="alert">{error}</p>{/if}
- <div class="graph"><FlowGraph graph={input.trace.graph} {snapshot} onNodeSelect={id=>selected="Operator "+id} onEdgeSelect={id=>selected="Channel "+id} onTokenSelect={token=>selected="Item "+token.item+" · "+token.key+" · "+token.data.value.text}/></div>
+ <div class="graph"><FlowGraph graph={input.trace.graph} {snapshot} {animateStep} {motionDurationMs} onNodeSelect={id=>selected="Operator "+id} onEdgeSelect={id=>selected="Channel "+id} onTokenSelect={token=>selected="Item "+token.item+" · "+token.key+" · "+token.data.value.text}/></div>
  <p data-testid="selection">{selected||"Select an operator or channel."}</p>
  <section><h2>Recorded console</h2><p>{snapshot.console.partial?"Partial chronology":"Trace v2 · observed prefix"}</p><pre data-testid="console">{snapshot.console.rows.map(r=>r.text??"[Output unavailable]").join("\n")}</pre></section>
 </main>

@@ -50,3 +50,26 @@ test("imported values are bounded, escaped and kept as separate fork occurrences
  await expect(page.locator("[data-channel-id] [data-token-key]")).toHaveCount(0);
  expect(errors).toEqual([]);
 });
+
+test("recorded motion follows explicit forward steps, not rewind, scrub or reduced motion",async({page})=>{
+ await page.emulateMedia({reducedMotion:"no-preference"});await page.goto("/");
+ await expect(page.locator(".svelte-flow__node")).toHaveCount(3);
+ const next=page.getByRole("button",{name:"Next",exact:true});
+ await next.click();await expect(page.locator("[data-motion-direction]")).toHaveCount(0);
+ await next.click();await expect(page.locator('[data-motion-direction="emit"][data-motion-item="0"]')).toHaveCount(1);
+ await expect(page.locator('[data-motion-direction="emit"] animateMotion')).toHaveAttribute("keyPoints","0;0.5");
+ await next.click();await expect(page.locator('[data-motion-direction="deliver"][data-motion-item="0"]')).toHaveCount(1);
+ await expect(page.locator('[data-motion-direction="deliver"] animateMotion')).toHaveAttribute("keyPoints","0.5;1");
+ await next.click();await expect(page.locator('[data-event-kind="derive"]')).toContainText("#0");
+ await expect(page.locator('[data-event-kind="derive"]')).toContainText("no longer waiting");
+ await page.getByRole("button",{name:"Previous",exact:true}).click();
+ await expect(page.locator("[data-motion-direction]")).toHaveCount(0);
+ await page.locator('input[type="range"]').evaluate((el:HTMLInputElement)=>{el.value="4";el.dispatchEvent(new Event("input",{bubbles:true}));});
+ await expect(page.getByTestId("cursor")).toHaveText("4/9");await expect(page.locator("[data-motion-direction]")).toHaveCount(0);
+ await page.getByRole("button",{name:"Reset",exact:true}).click();
+ await page.emulateMedia({reducedMotion:"reduce"});await next.click();await next.click();
+ await expect(page.locator("[data-motion-direction]")).toHaveCount(0);await expect(page.locator("[data-node-motion]")).toHaveCount(0);
+ await expect(page.locator('[data-channel-id="0"] [data-token-key="0:0"]')).toBeVisible();
+ await expect(page.getByTestId("console")).toHaveText("start");
+ await page.emulateMedia({reducedMotion:"no-preference"});await page.getByLabel("Motion").selectOption({label:"Off"});await next.click();await expect(page.locator("[data-motion-direction]")).toHaveCount(0);
+});

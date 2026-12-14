@@ -10,6 +10,9 @@
   const top=(i:number,n:number)=>p.height/2+(i-(n-1)/2)*24;
 </script>
 <div class="card" class:active={data.active} style:height={p.height+"px"} style:width={p.width+"px"}>
+  {#if data.motion}
+    {#key data.motion.step}<span class="event-pulse" class:rejected={data.motion.kind==="discard"} data-node-motion={data.motion.kind} aria-hidden="true" style:--duration={data.motion.duration+"ms"}></span>{/key}
+  {/if}
   {#each p.inputs as port,i (port)}
     <Handle type="target" position={Position.Left} id={portId(p.id,"in",port)} style={"top:"+top(i,p.inputs.length)+"px"} isConnectable={false}/>
   {/each}
@@ -23,9 +26,10 @@
   {#if data.waiting>data.preview.length}<div class="overflow">+{data.waiting-data.preview.length} more waiting</div>{/if}
 </div>
 <style>
-  .card{box-sizing:border-box;background:#fff;color:#243942;border:1px solid #81948e;border-radius:9px;padding:8px 10px;overflow:visible;font:12px system-ui,sans-serif;box-shadow:0 2px 6px #263e3718}
+  .card{position:relative;box-sizing:border-box;background:#fff;color:#243942;border:1px solid #81948e;border-radius:9px;padding:8px 10px;overflow:visible;font:12px system-ui,sans-serif;box-shadow:0 2px 6px #263e3718}
   .card.active{outline:2px solid #397761;outline-offset:2px}
   .head{display:flex;align-items:center;gap:8px;min-width:0}.head svg{width:32px;height:32px;flex-shrink:0}.name{display:grid;min-width:0}.name strong{font:600 14px ui-monospace,monospace;overflow:hidden;text-overflow:ellipsis}.name small{font-size:10px;color:#51645e}
   .counts,.bottom{display:flex;justify-content:space-between;gap:4px;margin-top:6px;white-space:nowrap;font-variant-numeric:tabular-nums}.counts span{background:#edf1ef;border-radius:3px;padding:2px 4px}.counts .reject{color:#8e302b;background:#f8e6e1}.bottom{font-size:10px;color:#425650}
 .queue-preview{display:flex;gap:3px;margin-top:5px}.overflow{font:600 10px system-ui;margin-top:2px}
+ .event-pulse{pointer-events:none;position:absolute;inset:0;border:3px solid #477eaa;border-radius:9px;animation:recorded-pulse var(--duration) ease-out both}.event-pulse.rejected{border-color:#a34a3d}@keyframes recorded-pulse{0%{opacity:0;transform:scale(.97)}30%{opacity:1}100%{opacity:0;transform:scale(1.05)}}@media(prefers-reduced-motion:reduce){.event-pulse{display:none}}
 </style>
