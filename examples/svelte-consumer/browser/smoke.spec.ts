@@ -107,6 +107,7 @@ test("semantic zoom follows the actual viewport and preserves counts and cursor"
 });
 
 test("inspector pages pending occurrences, nested values, lineage and hides future data on rewind",async({page})=>{
+ page.setDefaultTimeout(5000);
  const errors:string[]=[];page.on("pageerror",e=>errors.push(String(e)));
  await page.goto("/");await page.getByLabel("Detail",{exact:true}).selectOption("overview");
  const graph={nodes:[{id:0,kind:"of",line:1,column:1},{id:1,kind:"map",line:2,column:1}],edges:[{id:0,from:0,to:1,port:0,output:0,name:null}]};
@@ -114,11 +115,16 @@ test("inspector pages pending occurrences, nested values, lineage and hides futu
  await page.locator('input[type="file"]').setInputFiles({name:"inspect.json",mimeType:"application/json",buffer:Buffer.from(JSON.stringify({trace:{schemaVersion:2,truncated:false,graph,events},stdout:[],viewLines:[]}))});
  await expect(page.getByTestId("cursor")).toHaveText("0/25");
  await page.locator('input[type="range"]').evaluate((el:HTMLInputElement)=>{el.value="25";el.dispatchEvent(new Event("input",{bubbles:true}));});
- await page.getByText("Workflow details").click();
- await page.getByRole("button",{name:"Channel 0: 0:0 → 1:0",exact:true}).click();
+ await expect(page.getByTestId("cursor")).toHaveText("25/25");
+ const details=page.locator("details").filter({has:page.getByText("Workflow details",{exact:false})});
  const panel=page.getByRole("region",{name:"Trace inspector"});
+ await page.getByText("Workflow details").click();
+ await expect(details).toHaveAttribute("open","");
+ await expect.poll(async()=>{const a=await details.boundingBox(),b=await panel.boundingBox();return a!==null&&b!==null&&a.y+a.height<=b.y;}).toBe(true);
+ await details.getByRole("button",{name:"Channel 0: 0:0 → 1:0",exact:true}).click();
  await expect(panel.locator("[data-inspection-total]")).toHaveText("25 occurrences");
  await panel.getByRole("button",{name:"Next page",exact:true}).click();
+ await expect(panel.getByText("21–25 / 25",{exact:true})).toBeVisible();
  await panel.getByRole("button",{name:"Inspect item 24",exact:true}).click();
  await expect(panel.getByRole("heading",{name:"Item 24"})).toBeVisible();
  await panel.getByText("Value · Map (1)",{exact:true}).click();
