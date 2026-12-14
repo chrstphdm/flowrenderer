@@ -23,7 +23,9 @@ export function observedKind(data:TraceData):ValueKind{
   if("map" in data&&Array.isArray(data.map))return "map";
   return "unknown";
  }
- if(typeof data==="string"||typeof data==="number"||typeof data==="boolean")return typeof data;
+ if(typeof data==="string")return "string";
+ if(typeof data==="number")return "number";
+ if(typeof data==="boolean")return "boolean";
  return "unknown";
 }
 export function addOccurrence(counts:KindCounts,data:TraceData):void{
