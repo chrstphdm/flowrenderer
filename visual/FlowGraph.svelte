@@ -10,6 +10,7 @@
   import {detailForZoom,type DetailMode,type DetailLevel} from "./semantic.js";
   import OperatorNode from "./OperatorNode.svelte";
   import { layoutGraph,nodeId,portId,type FlowPlacement } from "./layout.js";
+  import { forkLanes } from "./fork-routing.js";
   import { presentGraph } from "./model.js";
   import { eventPresentation,planMotion,type StepMotion } from "./motion.js";
   import { describeValue } from "./values.js";
@@ -52,9 +53,10 @@
   const nodeTypes={operator:OperatorNode};
   const edgeTypes={channel:ChannelEdge};
   let nodes:OperatorFlowNode[]=$derived(placement?.nodes.map(p=>({id:nodeId(p.id),type:"operator",position:{x:p.x,y:p.y},width:p.width,height:p.height,data:{...presentation!.nodes.get(p.id)!,detail,onTokenSelect,motion:motion?.node===p.id?motion:undefined},draggable:false,connectable:false,deletable:false,ariaLabel:"Operator "+presentation!.nodes.get(p.id)!.kind}))??[]);
+  let lanes=$derived(placement?forkLanes(graph,placement.nodes):null);
   let edges:ChannelFlowEdge[]=$derived(placement?graph.edges.map(e=>{
     const state=presentation!.edges.get(e.id)!;
-    return {id:"edge:"+e.id,source:nodeId(e.from),target:nodeId(e.to),sourceHandle:portId(e.from,"out",e.output),targetHandle:portId(e.to,"in",e.port),type:"channel",data:{...state,detail,onTokenSelect,motion:motion?motion.edges.find(m=>m.edge===e.id):undefined,motionStep:motion?.step,motionDuration:motion?.duration},
+    return {id:"edge:"+e.id,source:nodeId(e.from),target:nodeId(e.to),sourceHandle:portId(e.from,"out",e.output),targetHandle:portId(e.to,"in",e.port),type:"channel",data:{...state,detail,onTokenSelect,forkLane:lanes?.get(e.id),motion:motion?motion.edges.find(m=>m.edge===e.id):undefined,motionStep:motion?.step,motionDuration:motion?.duration},
       label:(state.closed?"Closed":"Open")+" · "+state.pending,animated:false,deletable:false,
       style:"stroke:"+(state.closed?"#82918a":"#477eaa")+";stroke-width:"+(2+Math.min(4,Math.log2(1+state.pending)))+(state.closed?";stroke-dasharray:5 4":""),
       ariaLabel:"Channel "+(e.name??e.id)+", "+state.pending+" pending, "+(state.closed?"closed":"open")};
