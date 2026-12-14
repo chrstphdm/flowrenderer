@@ -26,7 +26,7 @@
   <label>Import <input type="file" accept=".json,application/json" onchange={load}/></label>
  </div>
  {#if error}<p role="alert">{error}</p>{/if}
- <div class="graph"><FlowGraph graph={input.trace.graph} {snapshot} onNodeSelect={id=>selected="Operator "+id} onEdgeSelect={id=>selected="Channel "+id}/></div>
+ <div class="graph"><FlowGraph graph={input.trace.graph} {snapshot} onNodeSelect={id=>selected="Operator "+id} onEdgeSelect={id=>selected="Channel "+id} onTokenSelect={token=>selected="Item "+token.item+" · "+token.key+" · "+token.data.value.text}/></div>
  <p data-testid="selection">{selected||"Select an operator or channel."}</p>
  <section><h2>Recorded console</h2><p>{snapshot.console.partial?"Partial chronology":"Trace v2 · observed prefix"}</p><pre data-testid="console">{snapshot.console.rows.map(r=>r.text??"[Output unavailable]").join("\n")}</pre></section>
 </main>

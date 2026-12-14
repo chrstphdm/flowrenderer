@@ -14,7 +14,7 @@ export async function layoutGraph(graph:TraceGraph):Promise<FlowPlacement>{
   const nodes=[...graph.nodes].sort((a,b)=>a.id-b.id).map(n=>{
     const inputs=ordered(graph.edges.filter(e=>e.to===n.id).map(e=>e.port));
     const outputs=ordered(graph.edges.filter(e=>e.from===n.id).map(e=>e.output));
-    return {id:n.id,inputs,outputs,width:NODE_WIDTH,height:Math.max(108,40+24*Math.max(inputs.length,outputs.length))};
+    return {id:n.id,inputs,outputs,width:NODE_WIDTH,height:Math.max(142,40+24*Math.max(inputs.length,outputs.length))};
   });
   const children:ElkNode[]=nodes.map(n=>({
     id:nodeId(n.id),width:n.width,height:n.height,
@@ -26,7 +26,7 @@ export async function layoutGraph(graph:TraceGraph):Promise<FlowPlacement>{
   }));
   const result=await new ELK().layout({
     id:"root",children,
-    layoutOptions:{"elk.algorithm":"layered","elk.direction":"RIGHT","elk.spacing.nodeNode":"48","elk.layered.spacing.nodeNodeBetweenLayers":"110","elk.randomSeed":"1"},
+    layoutOptions:{"elk.algorithm":"layered","elk.direction":"RIGHT","elk.spacing.nodeNode":"48","elk.layered.spacing.nodeNodeBetweenLayers":"142","elk.randomSeed":"1"},
     edges:[...graph.edges].sort((a,b)=>a.id-b.id).map(e=>({id:"edge:"+e.id,sources:[portId(e.from,"out",e.output)],targets:[portId(e.to,"in",e.port)]})),
   });
   const byId=new Map(result.children?.map(n=>[n.id,n]));
