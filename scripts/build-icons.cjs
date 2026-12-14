@@ -1,0 +1,1 @@
+const fs=require("node:fs"),path=require("node:path");const root=path.resolve(__dirname,"..");const catalogue=require(path.join(root,"prototype/catalog.js"));const icons=Object.fromEntries(Object.entries(catalogue.entries).map(([id,e])=>[id,e.icon]));fs.writeFileSync(path.join(root,"visual/operator-icons.json"),JSON.stringify(icons)+"\n");

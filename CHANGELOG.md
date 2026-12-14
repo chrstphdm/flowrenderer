@@ -1,3 +1,7 @@
+## 0.6.0-alpha.0 — vue Svelte Flow
+
+Vue contrôlée par snapshot, placement ELK, pictogrammes et compteurs de rejeu, navigation textuelle, consommateur Vite. Pas encore d'animation de jetons ni de parité SVG.
+
 # Changelog
 
 ## 0.5.3-alpha.0 — API de rejeu

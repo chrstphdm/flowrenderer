@@ -14,3 +14,5 @@ Les scénarios de conformité reproduisent le corpus Zero Emit ; vérifier la co
 - [x] **Décision du propriétaire** (2026-12-14) : Apache-2.0.
 - [ ] Passage en public, puis Pages (Settings > Pages > Source : GitHub Actions) et lancement manuel du workflow.
 - [ ] Aucune publication npm pour l'instant.
+
+V0.6 : dépendances nouvelles @xyflow/svelte (MIT) et elkjs (EPL-2.0 OR GPL-3.0-or-later). Choisir EPL-2.0 pour ELK, vérifier notices et distribution du bundle avant publication ; audit transitif et lockfiles encore requis.

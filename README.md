@@ -1,6 +1,6 @@
 # FlowRenderer
 
-Version expérimentale : **0.5.3-alpha.0** (API headless et contrats v1/v2). Les sources historiques intactes sont dans [`prototype/`](prototype/README.md).
+Version expérimentale : **0.6.0-alpha.0** (API headless et contrats v1/v2). Les sources historiques intactes sont dans [`prototype/`](prototype/README.md).
 
 Visualisation de workflows **Nextflow** : opérateurs, channels, filiation, rejets et rejeu. Aucun moteur d’exécution, aucune règle de jeu.
 
@@ -23,3 +23,5 @@ Lire [AGENTS.md](AGENTS.md) et [LICENSE_REVIEW.md](LICENSE_REVIEW.md). Le packag
 La CI Trace contract vérifie les deux versions sur des traces du simulateur Zero Emit épinglé (660 par contrat), sans exécuter Nextflow natif. Le site de démonstration conserve les exemples environnementaux, mais leur mise en forme est une politique d'exemple distincte du rendu.
 
 Voir [API publique headless](docs/public-api.md). Le démonstrateur pilote la session par son curseur ; le package ne fournit pas encore de composant visuel montable.
+
+Vue Svelte 5 expérimentale avec placement ELK : [documentation](docs/svelte-view.md). Le prototype SVG reste disponible ; la parité visuelle n'est pas encore complète.

@@ -1,16 +1,18 @@
 {
   "name": "flowrenderer",
-  "version": "0.5.3-alpha.0",
+  "version": "0.6.0-alpha.0",
   "private": true,
   "type": "commonjs",
   "scripts": {
     "test": "npm run test:prototype && npm run test:api",
     "demo:build": "node prototype/build-demo.cjs site/index.html",
     "test:prototype": "node prototype/test.cjs && node prototype/semantic-test.cjs && node --test prototype/trace-v2.test.cjs",
-    "build": "node scripts/build.cjs",
+    "build": "node scripts/build.cjs && node scripts/build-icons.cjs",
     "test:api": "npm run build && node --test tests/replay.test.cjs",
     "prepack": "npm run build",
-    "test:consumer": "npm run build && node scripts/test-consumer.cjs"
+    "test:consumer": "npm run build && node scripts/test-consumer.cjs",
+    "test:visual": "npm run build && npm pack --ignore-scripts && npm --prefix examples/svelte-consumer install --no-audit --no-fund --ignore-scripts && npm --prefix examples/svelte-consumer run check && npm --prefix examples/svelte-consumer run build",
+    "test:browser": "npm --prefix examples/svelte-consumer run test:browser"
   },
   "license": "Apache-2.0",
   "main": "./dist/index.js",
@@ -19,6 +21,10 @@
     ".": {
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
+    },
+    "./svelte": {
+      "svelte": "./visual/FlowGraph.svelte",
+      "default": "./visual/FlowGraph.svelte"
     }
   },
   "files": [
@@ -26,9 +32,30 @@
     "README.md",
     "CHANGELOG.md",
     "LICENSE",
-    "NOTICE"
+    "NOTICE",
+    "visual"
   ],
   "devDependencies": {
-    "typescript": "6.0.3"
+    "typescript": "6.0.3",
+    "svelte": "5.60.2",
+    "@xyflow/svelte": "^1.0.0",
+    "@sveltejs/vite-plugin-svelte": "7.3.3",
+    "svelte-check": "4.7.9",
+    "vite": "8.4.2"
+  },
+  "dependencies": {
+    "elkjs": "0.12.0"
+  },
+  "peerDependencies": {
+    "svelte": "^5.0.0",
+    "@xyflow/svelte": "^1.0.0"
+  },
+  "peerDependenciesMeta": {
+    "svelte": {
+      "optional": true
+    },
+    "@xyflow/svelte": {
+      "optional": true
+    }
   }
 }
