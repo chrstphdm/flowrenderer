@@ -27,3 +27,5 @@ Voir [API publique headless](docs/public-api.md). Le démonstrateur pilote la se
 Vue Svelte 5 expérimentale avec placement ELK : [documentation](docs/svelte-view.md). Le prototype SVG reste disponible ; la parité visuelle n'est pas encore complète.
 
 Inspecteur Svelte indépendant : `flowrenderer/inspector`, détails paginés et filiation observée.
+
+Validation navigateur sur traces réelles : [protocole et limites](docs/real-trace-browser.md). Elle complète les tests synthétiques et la matrice historique v1/v2 ; elle ne remplace pas une revue graphique sur Chrome cible.
