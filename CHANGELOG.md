@@ -1,3 +1,7 @@
+## Qualification bêta du 15 décembre 2026 (#29)
+
+La vue et l’inspecteur acceptent `lang="fr"` ou `lang="en"`. Cadrage sur les dimensions ELK à l’ouverture et au redimensionnement, seuils de zoom ajustés, branches séparées et copies numérotées. Les éléments sans paire dépendent du motif enregistré. La fermeture non observée reste indéterminée. Le consommateur masque la sélection au changement de préfixe et produit les textes de licence du bundle. API et version privée inchangées.
+
 ## Stabilisation RC (0.6.4-alpha.0)
 
 Noms de canaux enregistrés, aperçu explicite du premier élément scalaire des tableaux, historique des rejets et valeur du rejet courant, réduction des compteurs en vue d'ensemble. Verrouillage du consommateur par #23 ; version de paquet inchangée avant consolidation.

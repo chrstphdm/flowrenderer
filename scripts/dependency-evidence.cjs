@@ -26,3 +26,20 @@ for(const [label,base] of [["root",root],["consumer",path.join(root,"examples/sv
  const licenses={};for(const p of installed){const key=JSON.stringify(p.license);licenses[key]=(licenses[key]||0)+1;}
  console.log("DEPENDENCY_INVENTORY "+JSON.stringify({label,installed:installed.length,uninstalled:packages.length-installed.length,licenses,missingMetadata:installed.filter(p=>!p.license).map(p=>p.name+"@"+p.version),missingDocuments:installed.filter(p=>!p.documents.length).map(p=>p.name+"@"+p.version)}));
 }
+
+// Vite reports modules in this consumer build, independently of dev flags in npm.
+const consumer=path.join(root,"examples/svelte-consumer");
+const bundle=JSON.parse(fs.readFileSync(path.join(consumer,"dist/third-party.json"),"utf8"));
+const inventory=JSON.parse(fs.readFileSync(path.join(out,"consumer-inventory.json"),"utf8")).packages;
+const notices=[fs.readFileSync(path.join(consumer,"node_modules/flowrenderer/NOTICE"),"utf8")];
+for(const {name,version,identifier,text} of bundle){
+ const record=inventory.find(p=>p.name===name&&p.version===version);
+ if(!record||record.license!==identifier||!text?.trim())throw Error("Check bundled licence: "+name);
+ notices.push(name+"@"+version+" — "+identifier+"\n\n"+text);
+}
+for(const name of ["flowrenderer","svelte","@xyflow/svelte","@xyflow/system","elkjs"]){
+ if(!bundle.some(pkg=>pkg.name===name))throw Error("Missing bundle evidence for "+name);
+}
+fs.copyFileSync(path.join(consumer,"dist/third-party.json"),path.join(out,"bundle.json"));
+fs.writeFileSync(path.join(out,"bundle-notices.txt"),notices.join("\n\n")+"\n");
+console.log("Bundle evidence: "+bundle.length+" packages with licence texts, including FlowRenderer.");

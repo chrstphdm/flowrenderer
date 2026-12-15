@@ -1,12 +1,12 @@
 <script lang="ts">
  import type { Token } from "../dist/index.js";
  import { describeValue,tokenLabel } from "./values.js";
- let {token,onSelect,compact=false}:{token:Token;onSelect?:((token:Token)=>void)|undefined;compact?:boolean}=$props();
- let value=$derived(describeValue(token.data.value.data));
- let label=$derived(tokenLabel(token));
+ let {fr=false,token,onSelect,compact=false}:{fr?:boolean;token:Token;onSelect?:((token:Token)=>void)|undefined;compact?:boolean}=$props();
+ let value=$derived(describeValue(token.data.value.data,fr));
+ let label=$derived(tokenLabel(token,fr));
 </script>
 {#snippet content()}
- <span class="symbol" aria-hidden="true">{value.symbol}</span>
+ <span class="symbol" aria-hidden="true">{fr&&value.kind==="file"?"Fic.":value.symbol}</span>
  <span class="value">{value.text}</span>
 {/snippet}
 {#if onSelect}

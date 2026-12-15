@@ -10,13 +10,28 @@
   import {detailForZoom,type DetailMode,type DetailLevel} from "./semantic.js";
   import OperatorNode from "./OperatorNode.svelte";
   import { layoutGraph,nodeId,portId,type FlowPlacement } from "./layout.js";
-  import { forkLanes } from "./fork-routing.js";
+  import { branchLanes,forkLanes } from "./fork-routing.js";
   import { presentGraph } from "./model.js";
   import { eventPresentation,planMotion,type StepMotion } from "./motion.js";
   import { describeValue } from "./values.js";
   import type { OperatorFlowNode, ChannelFlowEdge, TokenSelect } from "./xyflow-types.js";
-  interface Props {graph:TraceGraph;snapshot:ReplaySnapshot;onNodeSelect?:(id:number)=>void;onEdgeSelect?:(id:number)=>void;onTokenSelect?:TokenSelect;animateStep?:boolean;motionDurationMs?:number;detailMode?:DetailMode}
-  let {graph,snapshot,onNodeSelect,onEdgeSelect,onTokenSelect,animateStep=false,motionDurationMs=320,detailMode="auto"}:Props=$props();
+  interface Props {lang?:"fr"|"en";graph:TraceGraph;snapshot:ReplaySnapshot;onNodeSelect?:(id:number)=>void;onEdgeSelect?:(id:number)=>void;onTokenSelect?:TokenSelect;animateStep?:boolean;motionDurationMs?:number;detailMode?:DetailMode}
+  let {lang="en",graph,snapshot,onNodeSelect,onEdgeSelect,onTokenSelect,animateStep=false,motionDurationMs=320,detailMode="auto"}:Props=$props();
+  let fr=$derived(lang==="fr");
+  let width=$state(0),height=$state(0);
+  let channel=$derived(fr?"Canal ":"Channel ");
+  let controls=$derived(fr?{
+    "controls.ariaLabel":"Commandes du graphe",
+    "controls.zoomIn.ariaLabel":"Agrandir",
+    "controls.zoomOut.ariaLabel":"Réduire",
+    "controls.fitView.ariaLabel":"Cadrer le graphe",
+    "node.a11yDescription.default":"Sélection avec Entrée ou Espace. Utilisez les détails pour ouvrir un opérateur.",
+    "node.a11yDescription.keyboardDisabled":"Opérateur du graphe",
+    "edge.a11yDescription.default":"Sélection avec Entrée ou Espace. Utilisez les détails pour ouvrir un canal."
+  }:{});
+  function status(closed:boolean){
+    return closed?(fr?"Fermé":"Closed"):(fr?"Fin ?":"Close ?");
+  }
   let resolved=$state.raw<{graph:TraceGraph;placement:FlowPlacement}|null>(null);
   let placement=$derived(resolved?.graph===graph?resolved.placement:null);
   let failure=$state("");
@@ -35,7 +50,7 @@
     return ()=>{cancelled=true;};
   });
   let presentation=$derived(placement?presentGraph(graph,placement.nodes,snapshot.frame):null);
-  let event=$derived(eventPresentation(graph,snapshot));
+  let event=$derived(eventPresentation(graph,snapshot,fr));
   let motion=$state.raw<StepMotion|null>(null);
   let reduced=$state(true);
   onMount(()=>{
@@ -52,64 +67,69 @@
   });
   const nodeTypes={operator:OperatorNode};
   const edgeTypes={channel:ChannelEdge};
-  let nodes:OperatorFlowNode[]=$derived(placement?.nodes.map(p=>({id:nodeId(p.id),type:"operator",position:{x:p.x,y:p.y},width:p.width,height:p.height,data:{...presentation!.nodes.get(p.id)!,detail,onTokenSelect,motion:motion?.node===p.id?motion:undefined},draggable:false,connectable:false,deletable:false,ariaLabel:"Operator "+presentation!.nodes.get(p.id)!.kind}))??[]);
+  let nodes:OperatorFlowNode[]=$derived(placement?.nodes.map(p=>({id:nodeId(p.id),type:"operator",position:{x:p.x,y:p.y},width:p.width,height:p.height,data:{...presentation!.nodes.get(p.id)!,fr,detail,onTokenSelect,motion:motion?.node===p.id?motion:undefined},draggable:false,connectable:false,deletable:false,ariaLabel:(fr?"Opérateur ":"Operator ")+presentation!.nodes.get(p.id)!.kind}))??[]);
+  let routes=$derived(placement?branchLanes(graph,placement.nodes):null);
   let lanes=$derived(placement?forkLanes(graph,placement.nodes):null);
   let edges:ChannelFlowEdge[]=$derived(placement?graph.edges.map(e=>{
     const state=presentation!.edges.get(e.id)!;
-    return {id:"edge:"+e.id,source:nodeId(e.from),target:nodeId(e.to),sourceHandle:portId(e.from,"out",e.output),targetHandle:portId(e.to,"in",e.port),type:"channel",data:{...state,detail,onTokenSelect,forkLane:lanes?.get(e.id),motion:motion?motion.edges.find(m=>m.edge===e.id):undefined,motionStep:motion?.step,motionDuration:motion?.duration},
-      label:(state.closed?"Closed":"Open")+" · "+state.pending,animated:false,deletable:false,
+    const copy=lanes?.get(e.id);
+    const copyLabel=copy?(fr?", copie ":", copy ")+(copy.index+1)+"/"+copy.count:"";
+    return {id:"edge:"+e.id,source:nodeId(e.from),target:nodeId(e.to),sourceHandle:portId(e.from,"out",e.output),targetHandle:portId(e.to,"in",e.port),type:"channel",data:{...state,fr,detail,onTokenSelect,route:routes?.get(e.id),forkLane:copy,motion:motion?motion.edges.find(m=>m.edge===e.id):undefined,motionStep:motion?.step,motionDuration:motion?.duration},
+      label:status(state.closed)+" · "+state.pending,animated:false,deletable:false,
       style:"stroke:"+(state.closed?"#82918a":"#477eaa")+";stroke-width:"+(2+Math.min(4,Math.log2(1+state.pending)))+(state.closed?";stroke-dasharray:5 4":""),
-      ariaLabel:"Channel "+(e.name??e.id)+", "+state.pending+" pending, "+(state.closed?"closed":"open")};
+      ariaLabel:channel+(e.name??e.id)+copyLabel+", "+state.pending+(fr?" en attente, ":" pending, ")+(state.closed?(fr?"fermé":"closed"):(fr?"fermeture non observée":"closure unobserved"))};
   }):[]);
 </script>
-<div class="flow-panel">
-  <div class="detail-indicator" aria-label="Graph level of detail">{detail==="overview"?"Overview":detail==="grouped"?"Grouped":"Occurrences"} · {Math.round(zoom*100)}%</div>
-<div class="flow-view" aria-label="Recorded Nextflow workflow" data-flow-detail={detail}>
-  {#if failure}<p role="alert">Layout unavailable: {failure}</p>
-  {:else if !placement}<p role="status">Preparing graph…</p>
-  {:else if !nodes.length}<p>No graph nodes in this trace. Recorded console output remains available to the host.</p>
+<div class="flow-panel" {lang}>
+  <div class="detail-indicator" aria-label={fr?"Niveau de détail":"Graph level of detail"}>{detail==="overview"?(fr?"Vue d’ensemble":"Overview"):detail==="grouped"?(fr?"Groupes":"Grouped"):"Occurrences"} · {Math.round(zoom*100)}%</div>
+<div class="flow-view" bind:clientWidth={width} bind:clientHeight={height} aria-label={fr?"Workflow Nextflow enregistré":"Recorded Nextflow workflow"} data-flow-detail={detail}>
+  {#if failure}<p role="alert">{fr?"Placement indisponible":"Layout unavailable"} · {failure}</p>
+  {:else if !placement}<p role="status">{fr?"Préparation du graphe…":"Preparing graph…"}</p>
+  {:else if !nodes.length}<p>{fr?"Aucun nœud dans cette trace. La sortie console reste disponible pour l’hôte.":"No graph nodes in this trace. Recorded console output remains available to the host."}</p>
   {:else}
     {#key generation}
-      <SvelteFlow {nodes} {edges} {nodeTypes} {edgeTypes} fitView minZoom={0.15} maxZoom={2} nodesDraggable={false} nodesConnectable={false} deleteKey={null}
+      <SvelteFlow {nodes} {edges} {nodeTypes} {edgeTypes} ariaLabelConfig={controls} minZoom={0.15} maxZoom={2} nodesDraggable={false} nodesConnectable={false} deleteKey={null}
         onnodeclick={({node})=>onNodeSelect?.(Number(node.id.slice(5)))}
         onedgeclick={({edge})=>onEdgeSelect?.(Number(edge.id.slice(5)))}>
-        <ZoomObserver onZoom={observeZoom}/>
+        <ZoomObserver placements={placement.nodes} {width} {height} onZoom={observeZoom}/>
         <Background/>
         <Controls showLock={false}/>
       </SvelteFlow>
     {/key}
   {/if}
 </div>
-<section class="event-strip" aria-label="Recorded transition" data-event-kind={event?.kind??"none"}>
+<section class="event-strip" aria-label={fr?"Transition enregistrée":"Recorded transition"} data-event-kind={event?.kind??"none"}>
  {#if event}
-  <strong>Step {event.step+1} · {event.text}</strong>
+  <strong>{fr?"Étape":"Step"} {event.step+1} · {event.text}</strong>
   <div class="event-values">
    {#each event.parents.slice(0,5) as parent,i (i)}
-    <span class="parent" title={parent.item?.value.text??"Unknown parent"}>#{parent.id} {parent.item?describeValue(parent.item.value.data).text:"?"} · {parent.local===0?"historical":parent.retained>0?parent.retained+"/"+parent.local+" still waiting":"no longer waiting"}</span>
+    <span class="parent" title={parent.item?.value.text??(fr?"Parent inconnu":"Unknown parent")}>#{parent.id} {parent.item?describeValue(parent.item.value.data,fr).text:"?"} · {parent.local===0?(fr?"historique":"historical"):parent.retained>0?parent.retained+"/"+parent.local+(fr?" en attente":" still waiting"):(fr?"hors attente":"no longer waiting")}</span>
    {/each}
    {#if event.parents.length>5}<span>+{event.parents.length-5} parents</span>{/if}
    {#if event.parents.length&&event.item}<span aria-hidden="true">→</span>{/if}
-   {#if event.item}<span class="event-item" title={event.item.value.text}>#{event.item.id} · {describeValue(event.item.value.data).text}</span>{/if}
+   {#if event.item}<span class="event-item" title={event.item.value.text}>#{event.item.id} · {describeValue(event.item.value.data,fr).text}</span>{/if}
   </div>
- {:else}<strong>No event observed</strong>{/if}
+ {:else}<strong>{fr?"Aucun événement observé":"No event observed"}</strong>{/if}
+ {#if snapshot.frame.truncated}<strong>{fr?"Trace tronquée":"Truncated trace"}</strong>{/if}
 </section>
 </div>
 <!-- Accessible inspection and selection independent of the canvas keyboard support. -->
-<details class="text-view">
-  <summary>Workflow details · {graph.nodes.length} operators · {graph.edges.length} channels</summary>
+<details class="text-view" {lang}>
+  <summary>{fr?"Détails du workflow":"Workflow details"} · {graph.nodes.length} {fr?"opérateurs":"operators"} · {graph.edges.length} {fr?"canaux":"channels"}</summary>
   <ul>{#each graph.nodes as n (n.id)}
     {@const s=presentation?.nodes.get(n.id)}
-    <li><button type="button" onclick={()=>onNodeSelect?.(n.id)}>{n.kind} · line {n.line}</button>{#if s} · received {s.received}, emitted {s.emitted}, rejected {s.discarded}, waiting {s.waiting}<span class="text-tokens">{#each s.preview as token (token.key)}<TokenChip {token} onSelect={onTokenSelect}/>{/each}{#if s.waiting>s.preview.length} +{s.waiting-s.preview.length} more{/if}</span><GroupPreview groups={s.groups} limit={8}/>{/if}</li>
+    <li><button type="button" onclick={()=>onNodeSelect?.(n.id)}>{n.kind} · {fr?"ligne":"line"} {n.line}</button>{#if s} · {fr?"reçus":"received"} {s.received}, {fr?"émis":"emitted"} {s.emitted}, {fr?"rejetés":"rejected"} {s.discarded-s.unmatched}{#if s.unmatched}, {fr?"sans paire":"unmatched"} {s.unmatched}{/if}, {fr?"en attente":"waiting"} {s.waiting}, {fr?"sans abonné":"unsubscribed"} {s.terminal}<span class="text-tokens">{#each s.preview as token (token.key)}<TokenChip {fr} {token} onSelect={onTokenSelect}/>{/each}{#if s.waiting>s.preview.length} +{s.waiting-s.preview.length} {fr?"autres":"more"}{/if}</span><GroupPreview {fr} groups={s.groups} limit={8}/>{/if}</li>
   {/each}</ul>
   <ul>{#each graph.edges as e (e.id)}
     {@const s=presentation?.edges.get(e.id)}
-    <li><button type="button" onclick={()=>onEdgeSelect?.(e.id)}>Channel {e.name??e.id}: {e.from}:{e.output} → {e.to}:{e.port}</button>{#if s} · {s.closed?"closed":"open"}, {s.pending} pending<span class="text-tokens">{#each s.preview as token (token.key)}<TokenChip {token} onSelect={onTokenSelect}/>{/each}{#if s.pending>s.preview.length} +{s.pending-s.preview.length} more{/if}</span><GroupPreview groups={s.groups} limit={8}/>{/if}</li>
+    <li><button type="button" onclick={()=>onEdgeSelect?.(e.id)}>{channel}{e.name??e.id}: {e.from}:{e.output} → {e.to}:{e.port}</button>{#if s} · {s.closed?(fr?"fermé":"closed"):(fr?"fermeture non observée":"closure unobserved")}, {s.pending} {fr?"en attente":"pending"}<span class="text-tokens">{#each s.preview as token (token.key)}<TokenChip {fr} {token} onSelect={onTokenSelect}/>{/each}{#if s.pending>s.preview.length} +{s.pending-s.preview.length} {fr?"autres":"more"}{/if}</span><GroupPreview {fr} groups={s.groups} limit={8}/>{/if}</li>
   {/each}</ul>
 </details>
 <style>
-  .flow-panel{width:100%;height:100%;display:flex;flex-direction:column;min-height:350px}.event-strip{box-sizing:border-box;flex:0 0 74px;overflow:auto;background:#fff;border-top:1px solid #acbdb4;color:#263c35;padding:6px 10px;font:12px system-ui}.event-strip strong{display:block;overflow-wrap:anywhere}.event-values{display:flex;gap:4px;flex-wrap:wrap;align-items:center;margin-top:4px}.parent,.event-item{background:#edf1ef;border:1px solid #acbdb4;border-radius:4px;padding:2px 4px;overflow-wrap:anywhere}.event-strip[data-event-kind="discard"]{border-left:4px solid #a34a3d}.event-item{background:#e8f1f8}
+  .flow-panel{min-width:0;width:100%;height:100%;display:flex;flex-direction:column;min-height:350px}.event-strip{box-sizing:border-box;flex:0 0 74px;overflow:auto;background:#fff;border-top:1px solid #acbdb4;color:#263c35;padding:6px 10px;font:12px system-ui}.event-strip strong{display:block;overflow-wrap:anywhere}.event-values{display:flex;gap:4px;flex-wrap:wrap;align-items:center;margin-top:4px}.parent,.event-item{background:#edf1ef;border:1px solid #acbdb4;border-radius:4px;padding:2px 4px;overflow-wrap:anywhere}.event-strip[data-event-kind="discard"]{border-left:4px solid #a34a3d}.event-item{background:#e8f1f8}
   .flow-view{width:100%;flex:1;min-height:250px;background:#f3f6f3;color:#263c35;position:relative}
   .detail-indicator{flex:0 0 auto;background:#fff;border-bottom:1px solid #acbdb4;padding:3px 7px;font:11px system-ui;text-align:right;color:#263c35}
   .flow-view>p{padding:1rem;font:14px system-ui}.text-view{font:13px system-ui;padding:.5rem;color:inherit}.text-view button{font:inherit;cursor:pointer}.text-view li{margin:.25rem 0}.text-view summary{cursor:pointer}.text-tokens{display:inline-flex;flex-wrap:wrap;gap:4px;margin-left:6px;vertical-align:middle}
+  .text-view :focus-visible,.flow-view :global(:focus-visible){outline:3px solid #174b84;outline-offset:2px}
   @media(prefers-reduced-motion:reduce){.flow-view :global(*){animation-duration:0s!important;transition-duration:0s!important}}
 </style>

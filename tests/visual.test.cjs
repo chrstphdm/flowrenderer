@@ -84,7 +84,7 @@ test("fork animation follows real occurrences and is bounded without changing co
 const {detailForZoom,observedKind,groupPreview}=require("../.visual-test/semantic.js");
 test("semantic zoom uses hysteresis and handles direct jumps",()=>{
  A.equal(detailForZoom(.2),"overview");A.equal(detailForZoom(.6),"grouped");A.equal(detailForZoom(1),"detail");
- A.equal(detailForZoom(.48,"overview"),"overview");A.equal(detailForZoom(.48,"grouped"),"grouped");
+ A.equal(detailForZoom(.58,"overview"),"overview");A.equal(detailForZoom(.58,"grouped"),"grouped");
  A.equal(detailForZoom(.85,"grouped"),"grouped");A.equal(detailForZoom(.85,"detail"),"detail");
  A.equal(detailForZoom(.39,"detail"),"overview");A.equal(detailForZoom(1.2,"overview"),"detail");
  A.equal(detailForZoom(NaN,"grouped"),"grouped");
@@ -125,4 +125,15 @@ test("fork lanes are deterministic, with actual shared endpoints and distinct cu
  const a=forkPath(g,lanes.get(7)),b=forkPath(g,lanes.get(3));
  A.ok(a[0].startsWith("M 10 100 C ")&&a[0].endsWith("160 100"));A.ok(b[0].startsWith("M 10 100 C ")&&b[0].endsWith("160 100"));
  A.notEqual(a[0],b[0]);A.notEqual(a[2],b[2]);A.deepEqual(graph,before);
+});
+
+test("distinct output ports use separate routes without becoming copies",async()=>{
+ const graph={nodes:[n(0),n(1),n(2)],edges:[e(1,0,1,0,0),e(2,0,2,1,0)]};
+ const {nodes}=await layoutGraph(graph);
+ const {branchLanes}=require("../.visual-test/fork-routing.js");
+ const routes=branchLanes(graph,nodes);
+ A.equal(forkLanes(graph,nodes).size,0);
+ A.notEqual(routes.get(1).index,routes.get(2).index);
+ A.deepEqual(nodes[0].outputs,[0,1]);
+ for(const previous of [null,"overview","grouped","detail"])A.equal(detailForZoom(.5,previous),"overview");
 });

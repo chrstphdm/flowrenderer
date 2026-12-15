@@ -7,6 +7,7 @@ export interface NodePresentation {
   readonly kind:string; readonly line:number; readonly active:boolean;
   readonly received:number;readonly emitted:number;readonly discarded:number;readonly views:number;
   readonly waiting:number;readonly terminal:number;readonly preview:readonly Token[];readonly groups:readonly ValueGroup[];
+  readonly unmatched:number;
   readonly currentRejection: {readonly item:number;readonly text:string;readonly reason:string}|null;
 }
 export interface EdgePresentation {readonly id:number;readonly name:string|null;readonly pending:number;readonly closed:boolean;readonly preview:readonly Token[];readonly groups:readonly ValueGroup[]}
@@ -26,6 +27,10 @@ export function presentGraph(graph:TraceGraph,placements:readonly Placement[],fr
       else if(t.place==="out")n.terminal++;
     }
   }
+  const unmatched=new Map<number,number>();
+  for(const event of frame.rejections)if(event.reason==="join-unmatched"){
+    unmatched.set(event.node,(unmatched.get(event.node)??0)+1);
+  }
   const ev=frame.event;
   const active=ev&&"node" in ev?ev.node:ev&&"edge" in ev?graph.edges.find(e=>e.id===ev.edge)?.to:undefined;
   const nodes=new Map(placements.map(p=>{
@@ -33,7 +38,7 @@ export function presentGraph(graph:TraceGraph,placements:readonly Placement[],fr
     const counts=frame.counts[n.id]??{received:0,emitted:0,discarded:0,views:0};
     const {kinds,...q}=queues.get(n.id)!;
     const currentRejection=ev?.type==="discard"&&ev.node===n.id?{item:ev.item,text:frame.items.get(ev.item)?.value.text??"Unknown value",reason:ev.reason}:null;
-    return [n.id,{placement:p,kind:n.kind,line:n.line,active:active===n.id,...counts,...q,groups:valueGroups(kinds),currentRejection}];
+    return [n.id,{placement:p,kind:n.kind,line:n.line,active:active===n.id,...counts,unmatched:unmatched.get(n.id)??0,...q,groups:valueGroups(kinds),currentRejection}];
   }));
   return {nodes,edges:new Map([...edges].map(([id,{kinds,...state}])=>[id,{...state,groups:valueGroups(kinds)}]))};
 }
