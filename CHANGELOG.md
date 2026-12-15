@@ -1,3 +1,5 @@
+# Changelog
+
 ## Qualification bêta du 15 décembre 2026 (#29)
 
 La vue et l’inspecteur acceptent `lang="fr"` ou `lang="en"`. Cadrage sur les dimensions ELK à l’ouverture et au redimensionnement, seuils de zoom ajustés, branches séparées et copies numérotées. Les éléments sans paire dépendent du motif enregistré. La fermeture non observée reste indéterminée. Le consommateur masque la sélection au changement de préfixe et produit les textes de licence du bundle. API et version privée inchangées.
@@ -25,8 +27,6 @@ Jetons typés dans les channels et files d'attente, aperçu borné à trois, sur
 ## 0.6.0-alpha.0 — vue Svelte Flow
 
 Vue contrôlée par snapshot, placement ELK, pictogrammes et compteurs de rejeu, navigation textuelle, consommateur Vite. Pas encore d'animation de jetons ni de parité SVG.
-
-# Changelog
 
 ## 0.5.3-alpha.0 — API de rejeu
 
