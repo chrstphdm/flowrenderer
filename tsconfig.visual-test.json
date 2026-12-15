@@ -1,0 +1,20 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "Node16",
+    "moduleResolution": "Node16",
+    "strict": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "rootDir": "visual",
+    "outDir": ".visual-test",
+    "declaration": false
+  },
+  "include": [
+    "visual/layout.ts",
+    "visual/fork-routing.ts",
+    "visual/model.ts",
+    "visual/motion.ts",
+    "visual/semantic.ts"
+  ]
+}
