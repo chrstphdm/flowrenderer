@@ -46,7 +46,7 @@
   <p class="prefix">{fr?"Préfixe observé ·":"Observed prefix:"} {page.cursor} {fr?"événements":"events"}</p>
   {#if query.kind==="operator"||query.kind==="rejections"}
    <h3>{fr?"Opérateur":"Operator"} {query.id}</h3>
-   <div class="tabs"><button type="button" aria-pressed={query.kind==="operator"} onclick={()=>onSelect({kind:"operator",id:query!.id})}>{fr?"En attente / sans abonné":"Waiting / unsubscribed"}</button><button type="button" aria-pressed={query.kind==="rejections"} onclick={()=>onSelect({kind:"rejections",id:query!.id})}>{fr?"Éléments écartés":"Discards"}</button></div>
+   <div class="tabs"><button type="button" aria-pressed={query.kind==="operator"} onclick={()=>onSelect({kind:"operator",id:query!.id})}>{fr?"Entrées / sans abonné":"Inputs / unsubscribed"}</button><button type="button" aria-pressed={query.kind==="rejections"} onclick={()=>onSelect({kind:"rejections",id:query!.id})}>{fr?"Éléments écartés":"Discards"}</button></div>
   {:else if query.kind==="channel"}<h3>{fr?"Canal":"Channel"} {query.id} · {fr?"occurrences en attente":"pending occurrences"}</h3>
   {:else}
    <h3>{fr?"Élément":"Item"} {query.id}</h3>

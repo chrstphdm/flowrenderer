@@ -118,7 +118,7 @@
   <summary>{fr?"Détails du workflow":"Workflow details"} · {graph.nodes.length} {fr?"opérateurs":"operators"} · {graph.edges.length} {fr?"canaux":"channels"}</summary>
   <ul>{#each graph.nodes as n (n.id)}
     {@const s=presentation?.nodes.get(n.id)}
-    <li><button type="button" onclick={()=>onNodeSelect?.(n.id)}>{n.kind} · {fr?"ligne":"line"} {n.line}</button>{#if s} · {fr?"reçus":"received"} {s.received}, {fr?"émis":"emitted"} {s.emitted}, {fr?"rejetés":"rejected"} {s.discarded-s.unmatched}{#if s.unmatched}, {fr?"sans paire":"unmatched"} {s.unmatched}{/if}, {fr?"en attente":"waiting"} {s.waiting}, {fr?"sans abonné":"unsubscribed"} {s.terminal}<span class="text-tokens">{#each s.preview as token (token.key)}<TokenChip {fr} {token} onSelect={onTokenSelect}/>{/each}{#if s.waiting>s.preview.length} +{s.waiting-s.preview.length} {fr?"autres":"more"}{/if}</span><GroupPreview {fr} groups={s.groups} limit={8}/>{/if}</li>
+    <li><button type="button" onclick={()=>onNodeSelect?.(n.id)}>{n.kind} · {fr?"ligne":"line"} {n.line}</button>{#if s} · {fr?"reçus":"received"} {s.received}, {fr?"émis":"emitted"} {s.emitted}, {fr?"rejetés":"rejected"} {s.discarded-s.unmatched}{#if s.unmatched}, {fr?"sans paire":"unmatched"} {s.unmatched}{/if}, {s.unresolved?(fr?"entrées au sort inconnu":"unresolved inputs"):(fr?"en attente":"waiting")} {s.waiting}, {fr?"sans abonné":"unsubscribed"} {s.terminal}<span class="text-tokens">{#each s.preview as token (token.key)}<TokenChip {fr} {token} onSelect={onTokenSelect}/>{/each}{#if s.waiting>s.preview.length} +{s.waiting-s.preview.length} {fr?"autres":"more"}{/if}</span><GroupPreview {fr} groups={s.groups} limit={8}/>{/if}</li>
   {/each}</ul>
   <ul>{#each graph.edges as e (e.id)}
     {@const s=presentation?.edges.get(e.id)}

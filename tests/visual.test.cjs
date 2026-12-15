@@ -137,3 +137,25 @@ test("distinct output ports use separate routes without becoming copies",async()
  A.deepEqual(nodes[0].outputs,[0,1]);
  for(const previous of [null,"overview","grouped","detail"])A.equal(detailForZoom(.5,previous),"overview");
 });
+
+test("remaining inputs have unknown disposition after closure, without invented discards",async()=>{
+ const graph={nodes:[n(0),{...n(1),kind:"first"}],edges:[e(0,0,1,0,0)]};
+ const events=[
+  {type:"emit",step:0,node:0,output:0,item:0,parents:[],value:{text:"1",data:1}},
+  {type:"deliver",step:1,edge:0,item:0},
+  {type:"emit",step:2,node:1,output:0,item:1,parents:[0],value:{text:"1",data:1}},
+  {type:"emit",step:3,node:0,output:0,item:2,parents:[],value:{text:"2",data:2}},
+  {type:"deliver",step:4,edge:0,item:2},
+  {type:"close",step:5,edge:0}
+ ];
+ const replay=createReplay({trace:{schemaVersion:2,graph,events,truncated:false}});
+ const {nodes}=await layoutGraph(graph);
+ for(const cursor of [5,6,5]){
+  const state=presentGraph(graph,nodes,replay.seek(cursor).frame).nodes.get(1);
+  A.equal(state.unresolved,cursor===6);
+  A.equal(state.discarded,0);
+  A.deepEqual(state.preview.map(t=>t.item),[2]);
+  const inputs=replay.inspect({kind:"operator",id:1}).rows.filter(row=>row.token.place==="node");
+  A.deepEqual(inputs.map(row=>row.token.item),[2]);
+ }
+});

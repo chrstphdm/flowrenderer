@@ -25,7 +25,7 @@
   <div class="counts"><span>{fr?"Reçus":"Received"} {data.received}</span><span>{fr?"Émis":"Emitted"} {data.emitted}</span></div>
   {#if data.waiting||data.terminal}
    <div class="bottom">
-    {#if data.waiting}<span>{fr?"En attente":"Waiting"} {data.waiting}</span>{/if}
+    {#if data.waiting}<span>{data.unresolved?(fr?"Sort inconnu":"Unresolved"):(fr?"En attente":"Waiting")} {data.waiting}</span>{/if}
     {#if data.terminal}<span>{fr?"Sans abonné":"Unsubscribed"} {data.terminal}</span>{/if}
    </div>
   {/if}
@@ -38,7 +38,7 @@
   {/if}
   {#if data.detail==="detail"}
   {#if data.preview.length}<div class="queue-preview">{#each data.preview as token (token.key)}<TokenChip {fr} {token} onSelect={data.onTokenSelect} compact/>{/each}</div>{/if}
-  {#if data.waiting>data.preview.length}<div class="overflow">+{data.waiting-data.preview.length} {fr?"autres en attente":"more waiting"}</div>{/if}
+  {#if data.waiting>data.preview.length}<div class="overflow">+{data.waiting-data.preview.length} {fr?"autres":"more"}</div>{/if}
   {:else if data.detail==="grouped"}<GroupPreview {fr} groups={data.groups} compact/>{/if}
 </div>
 <style>
