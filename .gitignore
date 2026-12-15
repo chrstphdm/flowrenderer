@@ -4,3 +4,12 @@ __pycache__/
 *.log
 .zeroemit/
 playwright-report/
+dist/
+*.tgz
+
+*.tgz
+visual/operator-icons.json
+examples/svelte-consumer/dist/
+examples/svelte-consumer/test-results/
+
+.visual-test/

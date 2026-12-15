@@ -14,3 +14,9 @@ Version 2.0:
   part of the runtime and redistributes no Zero Emit code.
 
 No part of the official Nextflow training material is included.
+
+The optional graph view uses elkjs 0.12.0 (Copyright (c) 2017, 2021 Kiel
+University and others). Source code is available under the Eclipse Public
+License 2.0 at https://github.com/kieler/elkjs/tree/0.12.0 and the upstream
+Eclipse Layout Kernel at https://github.com/eclipse-elk/elk/tree/v0.12.0.
+See https://www.eclipse.org/legal/epl-2.0/ for the licence terms.

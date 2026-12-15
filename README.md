@@ -1,15 +1,17 @@
 # FlowRenderer
 
-Version de référence expérimentale : **0.5.1**. Les sources historiques intactes sont dans [`prototype/`](prototype/README.md).
+Version expérimentale : **0.6.4-alpha.0** (API headless et contrats v1/v2). Les sources historiques intactes sont dans [`prototype/`](prototype/README.md).
 
 Visualisation de workflows **Nextflow** : opérateurs, channels, filiation, rejets et rejeu. Aucun moteur d’exécution, aucune règle de jeu.
 
-La première priorité est la validation sur les traces authentiques de Zero Emit, pas la migration graphique. Le contrat de trace v2 proposé dans Zero Emit #56 devra faire l’objet d’un adaptateur et de tests avant intégration.
+Voir les [contrats v1/v2](docs/trace-contract.md), la [recette bêta sur Chrome](docs/qualification-beta.md) et les [conditions de redistribution](LICENSE_REVIEW.md).
 
 ## Commandes
 
 ```bash
+npm ci
 npm test
+npm run test:consumer
 mkdir -p site
 npm run demo:build
 ```
@@ -17,3 +19,13 @@ npm run demo:build
 Ouvrir `site/index.html` sur ordinateur. CI de tests Node ajoutée ; le workflow Pages est manuel et nécessite une configuration Pages (source GitHub Actions) et la validation de la publication.
 
 Lire [AGENTS.md](AGENTS.md) et [LICENSE_REVIEW.md](LICENSE_REVIEW.md). Le package reste privé et non publié sur npm.
+
+La CI Trace contract vérifie les deux versions sur des traces du simulateur Zero Emit épinglé (660 par contrat), sans exécuter Nextflow natif. Le site de démonstration conserve les exemples environnementaux, mais leur mise en forme est une politique d'exemple distincte du rendu.
+
+Voir [API publique headless](docs/public-api.md). Le démonstrateur pilote la session par son curseur ; le sous-chemin Svelte fournit une vue expérimentale.
+
+Vue Svelte 5 expérimentale avec placement ELK : [documentation](docs/svelte-view.md). Le prototype SVG reste disponible ; la parité visuelle n'est pas encore complète.
+
+Inspecteur Svelte indépendant : `flowrenderer/inspector`, détails paginés et filiation observée.
+
+Validation navigateur sur traces réelles : [protocole et limites](docs/real-trace-browser.md). Elle complète les tests synthétiques et la matrice historique v1/v2 ; elle ne remplace pas une revue graphique sur Chrome cible.
