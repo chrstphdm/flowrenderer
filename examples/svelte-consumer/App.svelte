@@ -4,6 +4,7 @@
  import FlowInspector from "flowrenderer/inspector";
  import fixture from "./fixture.json";
  const bundle=fixture as TraceBundle;
+ let lang=$state<"en"|"fr">("en");
  let input=$state.raw(bundle);
  const initialReplay=createReplay(bundle);
  let replay=$state.raw(initialReplay);
@@ -14,7 +15,7 @@
  let animateStep=$state(false);
  let motionDurationMs=$state(320);
  let detailMode=$state<"auto"|"overview"|"grouped"|"detail">("auto");
- function seek(cursor:number,animate=false){animateStep=animate;snapshot=replay.seek(cursor);}
+ function seek(cursor:number,animate=false){selected="";animateStep=animate;snapshot=replay.seek(cursor);}
  async function load(event:Event){
    const file=(event.currentTarget as HTMLInputElement).files?.[0];if(!file)return;
    try{const b=JSON.parse(await file.text());const r=createReplay(b);animateStep=false;input=b;replay=r;snapshot=r.getSnapshot();selected="";inspection=null;error="";}catch(e){error=String(e);}
@@ -30,12 +31,13 @@
   <label>Motion <select bind:value={motionDurationMs}><option value={320}>Normal</option><option value={0}>Off</option></select></label>
   <label>Detail <select aria-label="Detail" bind:value={detailMode}><option value="auto">Auto</option><option value="overview">Overview</option><option value="grouped">Grouped</option><option value="detail">Occurrences</option></select></label>
   <output data-testid="cursor">{snapshot.frame.cursor}/{replay.getInfo().eventCount}</output>
+  <label>Language <select bind:value={lang}><option value="en">English</option><option value="fr">Français</option></select></label>
   <label>Import <input type="file" accept=".json,application/json" onchange={load}/></label>
  </div>
  {#if error}<p role="alert">{error}</p>{/if}
- <div class="graph"><FlowGraph graph={input.trace.graph} {snapshot} {animateStep} {motionDurationMs} {detailMode} onNodeSelect={id=>{selected="Operator "+id;inspection={kind:"operator",id};}} onEdgeSelect={id=>{selected="Channel "+id;inspection={kind:"channel",id};}} onTokenSelect={token=>{selected="Item "+token.item+" · "+token.key+" · "+token.data.value.text;inspection={kind:"history",id:token.item};}}/></div>
+ <div class="graph"><FlowGraph {lang} graph={input.trace.graph} {snapshot} {animateStep} {motionDurationMs} {detailMode} onNodeSelect={id=>{selected="Operator "+id;inspection={kind:"operator",id};}} onEdgeSelect={id=>{selected="Channel "+id;inspection={kind:"channel",id};}} onTokenSelect={token=>{selected="Item "+token.item+" · "+token.key+" · "+token.data.value.text;inspection={kind:"history",id:token.item};}}/></div>
  <p data-testid="selection">{selected||"Select an operator or channel."}</p>
- <FlowInspector session={replay} cursor={snapshot.frame.cursor} query={inspection} onSelect={q=>inspection=q}/>
+ <FlowInspector {lang} session={replay} cursor={snapshot.frame.cursor} query={inspection} onSelect={q=>inspection=q}/>
  <section><h2>Recorded console</h2><p>{snapshot.console.partial?"Partial chronology":"Trace v2 · observed prefix"}</p><pre data-testid="console">{snapshot.console.rows.map(r=>r.text??"[Output unavailable]").join("\n")}</pre></section>
 </main>
 <style>

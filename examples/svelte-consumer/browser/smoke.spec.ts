@@ -10,8 +10,8 @@ test("installed Svelte view follows external cursor and preserves console prefix
  await expect(page.getByTestId("console")).toHaveText("start");
  await page.getByRole("button",{name:"Next",exact:true}).click();
  await expect(page.getByTestId("cursor")).toHaveText("2/9");
- await expect(page.locator(".svelte-flow__edge").first()).toHaveAttribute("aria-label","Channel 0, 1 pending, open");
- await expect(page.getByText("Open · 1",{exact:true})).toBeVisible();
+ await expect(page.locator(".svelte-flow__edge").first()).toHaveAttribute("aria-label","Channel 0, 1 pending, closure unobserved");
+ await expect(page.getByText("Close ? · 1",{exact:true})).toBeVisible();
  const chip=page.locator("[data-channel-id=\"0\"] [data-token-key=\"0:0\"]");
  await expect(chip).toBeVisible();await expect(chip).toHaveAttribute("data-kind","number");
  await chip.click();await expect(page.getByTestId("selection")).toHaveText("Item 0 · 0:0 · 7");
@@ -23,6 +23,7 @@ test("installed Svelte view follows external cursor and preserves console prefix
  await expect(page.getByTestId("console")).toHaveText("start\nvalue: 7\nobserved");
  await page.getByRole("button",{name:"Reset",exact:true}).click();
  await expect(page.locator("[data-token-key]")).toHaveCount(0);
+ await expect(page.getByTestId("selection")).not.toContainText("Item 0");
  await expect(page.getByTestId("console")).toHaveText("");
  await page.getByText("Workflow details").click();
  await page.getByRole("button",{name:"of · line 2",exact:true}).click();
@@ -83,7 +84,7 @@ test("semantic zoom follows the actual viewport and preserves counts and cursor"
  await expect(page.getByTestId("cursor")).toHaveText("0/9");
  for(let i=0;i<9;i++)await page.getByRole("button",{name:"Next",exact:true}).click();
  const view=page.locator("[data-flow-detail]"),channel=page.locator('[data-channel-id="0"]'),mode=page.getByLabel("Detail",{exact:true});
- await expect(channel).toContainText("Open · 9");
+ await expect(channel).toContainText("Close ? · 9");
  await mode.selectOption("grouped");await expect(view).toHaveAttribute("data-flow-detail","grouped");
  await expect(channel.locator('[data-group-kind="number"]')).toHaveAttribute("data-group-count","3");
  await expect(channel.locator("[data-group-overflow]")).toHaveAttribute("data-group-overflow","4");
@@ -94,7 +95,7 @@ test("semantic zoom follows the actual viewport and preserves counts and cursor"
  await mode.selectOption("auto");
  const out=page.getByRole("button",{name:/zoom out/i}),inside=page.getByRole("button",{name:/zoom in/i});
  for(let i=0;i<16;i++){if(await view.getAttribute("data-flow-detail")==="overview")break;await out.click();}
- await expect(view).toHaveAttribute("data-flow-detail","overview");await expect(channel.locator("[data-token-key]")).toHaveCount(0);await expect(channel).toContainText("Open · 9");
+ await expect(view).toHaveAttribute("data-flow-detail","overview");await expect(channel.locator("[data-token-key]")).toHaveCount(0);await expect(channel).toContainText("Close ? · 9");
  for(let i=0;i<16;i++){if(await view.getAttribute("data-flow-detail")==="grouped")break;await inside.click();}
  await expect(view).toHaveAttribute("data-flow-detail","grouped");await expect(channel.locator('[data-group-kind="number"]')).toHaveAttribute("data-group-count","3");
  for(let i=0;i<16;i++){if(await view.getAttribute("data-flow-detail")==="detail")break;await inside.click();}
@@ -102,7 +103,7 @@ test("semantic zoom follows the actual viewport and preserves counts and cursor"
  await expect(page.getByTestId("cursor")).toHaveText("9/9");await expect(page.getByTestId("console")).toHaveText("");
  await expect(channel.locator("[data-token-key]")).toHaveCount(3);
  await page.getByRole("button",{name:"Reset",exact:true}).click();
- await expect(channel).toContainText("Open · 0");await expect(channel.locator("[data-token-key]")).toHaveCount(0);
+ await expect(channel).toContainText("Close ? · 0");await expect(channel.locator("[data-token-key]")).toHaveCount(0);
  expect(errors).toEqual([]);
 });
 
@@ -140,4 +141,20 @@ test("inspector pages pending occurrences, nested values, lineage and hides futu
  await expect(panel.getByText("/tmp/read.fastq",{exact:true})).toHaveCount(0);
  await expect(page.getByTestId("cursor")).toHaveText("0/25");
  expect(errors).toEqual([]);
+});
+
+test("truncation, unobserved closure and error respect the displayed prefix",async({page})=>{
+ await page.goto("/");
+ const trace={schemaVersion:2,truncated:true,graph:{nodes:[{id:0,kind:"of",line:1,column:1},{id:1,kind:"view",line:2,column:1}],edges:[{id:0,from:0,to:1,port:0,output:0,name:null}]},
+  events:[{step:0,type:"println",stdout:0,count:1},{step:1,type:"error",message:"broken input",line:2,column:1}]};
+ await page.locator('input[type="file"]').setInputFiles({name:"partial.json",mimeType:"application/json",buffer:Buffer.from(JSON.stringify({trace,stdout:["shown","hidden"]}))});
+ await expect(page.getByText("Truncated trace")).toBeVisible();
+ const cursor=page.locator('input[type="range"]');
+ await cursor.press("End");
+ await expect(page.getByTestId("console")).toHaveText("shown");
+ await expect(page.locator(".event-strip")).toContainText("broken input");
+ await expect(page.locator(".channel-preview .status")).toHaveText("Close ? · 0");
+ await cursor.press("Home");
+ await expect(page.getByTestId("console")).toHaveText("");
+ await expect(page.locator(".event-strip")).not.toContainText("broken input");
 });

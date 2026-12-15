@@ -27,3 +27,25 @@ V0.6 : dépendances nouvelles @xyflow/svelte (MIT) et elkjs (EPL-2.0 OR GPL-3.0-
 ## Consommateur Svelte — verrouillage RC
 
 Le lock du consommateur a été récupéré depuis le run 49338304589 (93 entrées externes avec URL registre npm et intégrité SHA512, un tarball local). `scripts/install-locked-consumer.cjs` vérifie les déclarations du paquet et du consommateur, rafraîchit uniquement l'intégrité SHA512 du tarball fraîchement construit, lance `npm ci`, compare le lock effectif et deux fichiers installés au build local, puis restaure le lock versionné. Ce script doit être exécuté sans installation concurrente dans le même répertoire. Toute évolution des dépendances exige une résolution explicite et une revue du lock. Le contrôle des licences et notices reste une étape séparée.
+
+## Recette privée du 15 décembre 2026 · #29
+
+Le verrouillage du consommateur décrit ci-dessus remplace la réserve initiale de #23. Le paquet npm privé contient le code compilé, les déclarations, les composants Svelte, les pictogrammes et les documents du projet. Il ne contient aucun `node_modules`. `elkjs@0.12.0` est une dépendance exacte. Les pairs facultatifs `svelte@^5` et `@xyflow/svelte@^1` permettent l’usage sans interface. La vue graphique nécessite ces deux pairs.
+
+Après `npm run test:visual`, exécuter `node scripts/dependency-evidence.cjs`. La CI archive dans `.zeroemit/dependency-evidence/` les inventaires, `bundle.json` produit par Vite et `bundle-notices.txt` qui rassemble NOTICE et les textes détectés. Le script refuse un texte vide, un écart de version ou de licence avec l’inventaire et l’absence d’un composant principal. Mesure sur le consommateur Vite, à refaire sur le bundle effectivement livré par l’hôte.
+
+| Composants inclus dans le bundle témoin | Licence et pièces à conserver |
+|---|---|
+| FlowRenderer 0.6.4-alpha.0 | Apache-2.0, LICENSE et NOTICE, signaler les fichiers modifiés lors d’une redistribution modifiée |
+| Svelte 5.60.2, @xyflow/svelte 1.7.1, @xyflow/system 0.0.84, @svelte-put/shortcut 4.2.1, clsx 2.1.1 | MIT, texte et copyrights des auteurs, dont Svelte Contributors et webkid |
+| d3-color 3.1.1, d3-dispatch 3.0.2, d3-drag 3.0.1, d3-interpolate 3.0.2, d3-selection 3.0.1, d3-timer 3.0.2, d3-transition 3.0.2, d3-zoom 3.0.1 | ISC, copyrights et permission |
+| d3-ease 3.0.2 | BSD-3-Clause, copyrights, conditions et exclusion de garanties, respecter la clause de non-promotion |
+| elkjs 0.12.0, dont le moteur ELK compilé | Option EPL-2.0, texte intégral, mentions de Kiel University et autres contributeurs, accès aux sources |
+
+Les contrôles locaux couvrent 64 paquets installés à la racine et 68 chez le consommateur, dont 16 présents dans le bundle. Les outils TypeScript, Playwright, Vite et Lightning CSS (MPL-2.0) ne figurent pas dans cette sortie. Les trois documents de premier niveau manquants sur Mac (`@rolldown/binding-darwin-arm64`, `is-reference`, `locate-character`) concernent des paquets absents du bundle. Les variantes optionnelles non installées restent hors contrôle.
+
+### Avant redistribution
+
+La [section 3 de l’EPL-2.0](https://opensource.org/license/epl-2-0) impose notamment de conserver les mentions et de rendre le code source du programme EPL disponible sous cette licence, avec une indication jointe précisant comment l’obtenir. Conserver les garanties et exclusions requises par la section 3.1 si la distribution utilise d’autres conditions. Inclure les modifications éventuelles du programme EPL dans les sources correspondantes. Le choix EPL porte sur ELK, le code propre du moteur reste sous Apache-2.0.
+
+NOTICE indique les sources [elkjs 0.12.0](https://github.com/kieler/elkjs/tree/0.12.0) et [ELK v0.12.0](https://github.com/eclipse-elk/elk/tree/v0.12.0). Le build Gradle d’elkjs utilise un arbre ELK externe. Vérifier la révision Java exacte et les composants intégrés au JS généré, archiver les sources correspondantes et assurer leur accès effectif. Vite ne détaille pas les composants internes à un fichier déjà compilé. Avant toute distribution, intégrer les notices et l’accès aux sources à l’artefact hôte, puis obtenir la validation du propriétaire. La recette ne vaut pas autorisation de diffusion.

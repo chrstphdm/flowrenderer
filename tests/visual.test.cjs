@@ -84,7 +84,7 @@ test("fork animation follows real occurrences and is bounded without changing co
 const {detailForZoom,observedKind,groupPreview}=require("../.visual-test/semantic.js");
 test("semantic zoom uses hysteresis and handles direct jumps",()=>{
  A.equal(detailForZoom(.2),"overview");A.equal(detailForZoom(.6),"grouped");A.equal(detailForZoom(1),"detail");
- A.equal(detailForZoom(.48,"overview"),"overview");A.equal(detailForZoom(.48,"grouped"),"grouped");
+ A.equal(detailForZoom(.58,"overview"),"overview");A.equal(detailForZoom(.58,"grouped"),"grouped");
  A.equal(detailForZoom(.85,"grouped"),"grouped");A.equal(detailForZoom(.85,"detail"),"detail");
  A.equal(detailForZoom(.39,"detail"),"overview");A.equal(detailForZoom(1.2,"overview"),"detail");
  A.equal(detailForZoom(NaN,"grouped"),"grouped");
@@ -125,4 +125,37 @@ test("fork lanes are deterministic, with actual shared endpoints and distinct cu
  const a=forkPath(g,lanes.get(7)),b=forkPath(g,lanes.get(3));
  A.ok(a[0].startsWith("M 10 100 C ")&&a[0].endsWith("160 100"));A.ok(b[0].startsWith("M 10 100 C ")&&b[0].endsWith("160 100"));
  A.notEqual(a[0],b[0]);A.notEqual(a[2],b[2]);A.deepEqual(graph,before);
+});
+
+test("distinct output ports use separate routes without becoming copies",async()=>{
+ const graph={nodes:[n(0),n(1),n(2)],edges:[e(1,0,1,0,0),e(2,0,2,1,0)]};
+ const {nodes}=await layoutGraph(graph);
+ const {branchLanes}=require("../.visual-test/fork-routing.js");
+ const routes=branchLanes(graph,nodes);
+ A.equal(forkLanes(graph,nodes).size,0);
+ A.notEqual(routes.get(1).index,routes.get(2).index);
+ A.deepEqual(nodes[0].outputs,[0,1]);
+ for(const previous of [null,"overview","grouped","detail"])A.equal(detailForZoom(.5,previous),"overview");
+});
+
+test("remaining inputs have unknown disposition after closure, without invented discards",async()=>{
+ const graph={nodes:[n(0),{...n(1),kind:"first"}],edges:[e(0,0,1,0,0)]};
+ const events=[
+  {type:"emit",step:0,node:0,output:0,item:0,parents:[],value:{text:"1",data:1}},
+  {type:"deliver",step:1,edge:0,item:0},
+  {type:"emit",step:2,node:1,output:0,item:1,parents:[0],value:{text:"1",data:1}},
+  {type:"emit",step:3,node:0,output:0,item:2,parents:[],value:{text:"2",data:2}},
+  {type:"deliver",step:4,edge:0,item:2},
+  {type:"close",step:5,edge:0}
+ ];
+ const replay=createReplay({trace:{schemaVersion:2,graph,events,truncated:false}});
+ const {nodes}=await layoutGraph(graph);
+ for(const cursor of [5,6,5]){
+  const state=presentGraph(graph,nodes,replay.seek(cursor).frame).nodes.get(1);
+  A.equal(state.unresolved,cursor===6);
+  A.equal(state.discarded,0);
+  A.deepEqual(state.preview.map(t=>t.item),[2]);
+  const inputs=replay.inspect({kind:"operator",id:1}).rows.filter(row=>row.token.place==="node");
+  A.deepEqual(inputs.map(row=>row.token.item),[2]);
+ }
 });

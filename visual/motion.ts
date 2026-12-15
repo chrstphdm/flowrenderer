@@ -9,17 +9,25 @@ export interface StepMotion {
  readonly step:number;readonly duration:number;readonly kind:string;readonly node:number|null;readonly edges:readonly EdgeMotion[];
 }
 const maxEdges=12;
-export function eventPresentation(graph:TraceGraph,snapshot:ReplaySnapshot):EventPresentation|null {
+export function eventPresentation(graph:TraceGraph,snapshot:ReplaySnapshot,fr=false):EventPresentation|null {
  const e=snapshot.frame.event,t=snapshot.transition;if(!e||!t)return null;
  const node="node" in e?e.node:"edge" in e?graph.edges.find(x=>x.id===e.edge)?.to??null:null;
- const operator=graph.nodes.find(n=>n.id===node)?.kind??"Operator";
+ const operator=graph.nodes.find(n=>n.id===node)?.kind??(fr?"Opérateur":"Operator");
  const waiting=new Set(snapshot.frame.tokens.filter(x=>x.place==="node"&&x.node===node).map(x=>x.key));
  const parents=t.parents.map(p=>({id:p.id,item:p.data,local:p.local.length,retained:p.local.filter(x=>waiting.has(x.key)).length}));
  let text:string;
- switch(e.type){
+ if(fr)switch(e.type){
+  case "emit":text=operator+" · Émission"+(parents.length?" · parents enregistrés : "+parents.length:"");break;
+  case "deliver":text=operator+" · Réception sur le canal "+e.edge;break;
+  case "discard":text=operator+" · "+(e.reason==="join-unmatched"?"Sans paire":"Rejet")+" · "+e.reason;break;
+  case "view":text=operator+" · Sortie console enregistrée";break;
+  case "println":text="println · Sortie console enregistrée";break;
+  case "close":text="Canal "+e.edge+" · Fermé";break;
+  case "error":text="Erreur enregistrée · "+e.message;break;
+ }else switch(e.type){
   case "emit":text=operator+" · "+(parents.length>1?"Emit from "+parents.length+" recorded parents":parents.length===1?"Emit from recorded parent":"Emit value");break;
   case "deliver":text=operator+" · Receive on channel "+e.edge;break;
-  case "discard":text=operator+" · Reject: "+e.reason;break;
+  case "discard":text=operator+(e.reason==="join-unmatched"?" · Unmatched: ":" · Reject: ")+e.reason;break;
   case "view":text=operator+" · Recorded console output";break;
   case "println":text="println · Recorded console output";break;
   case "close":text="Channel "+e.edge+" · Closed";break;

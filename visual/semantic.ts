@@ -10,10 +10,10 @@ export type KindCounts=Map<ValueKind,number>;
 /** Hysteresis keeps the visible representation stable near each boundary. */
 export function detailForZoom(zoom:number,previous:DetailLevel|null=null):DetailLevel{
  if(!Number.isFinite(zoom)||zoom<=0)return previous??"detail";
- if(previous==="overview")return zoom>=.9?"detail":zoom>=.5?"grouped":"overview";
- if(previous==="grouped")return zoom<.4?"overview":zoom>=.9?"detail":"grouped";
- if(previous==="detail")return zoom<.4?"overview":zoom<.8?"grouped":"detail";
- return zoom<.45?"overview":zoom<.85?"grouped":"detail";
+ if(previous==="overview")return zoom>=.9?"detail":zoom>=.65?"grouped":"overview";
+ if(previous==="grouped")return zoom<.55?"overview":zoom>=.9?"detail":"grouped";
+ if(previous==="detail")return zoom<.55?"overview":zoom<.8?"grouped":"detail";
+ return zoom<.58?"overview":zoom<.85?"grouped":"detail";
 }
 export function observedKind(data:TraceData):ValueKind{
  if(data===null)return "null";

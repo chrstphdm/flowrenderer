@@ -4,12 +4,12 @@ Version expérimentale : **0.6.4-alpha.0** (API headless et contrats v1/v2). Les
 
 Visualisation de workflows **Nextflow** : opérateurs, channels, filiation, rejets et rejeu. Aucun moteur d’exécution, aucune règle de jeu.
 
-La première priorité est la validation sur les traces authentiques de Zero Emit, pas la migration graphique. Voir [contrats v1/v2](docs/trace-contract.md). Les validations sur les traces authentiques et le navigateur restent distinctes.
+Voir les [contrats v1/v2](docs/trace-contract.md), la [recette bêta sur Chrome](docs/qualification-beta.md) et les [conditions de redistribution](LICENSE_REVIEW.md).
 
 ## Commandes
 
 ```bash
-npm install
+npm ci
 npm test
 npm run test:consumer
 mkdir -p site
